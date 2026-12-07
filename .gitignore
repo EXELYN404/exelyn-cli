@@ -1,22 +1,62 @@
+# Build artifacts
+artifacts/
+runtime/
+packages/
+*.deb
+*.deb.*
+*.pkg.tar.*
+*.tgz
+
+# Large files (downloaded by CI)
+*.tar.gz
+*.zip
+opencode-1.14.*
+opencode-linux-arm64-*.tgz
+
+# Build work directories
+packing/dpkg/work/
+packing/dpkg-native/
+packing/pacman/pkg/
+packing/pacman/src/
+.work/
+
+# Session artifacts / temp test files
+26003091@session*
+f1.bin
+f2.bin
+package/bin/opencode
+
+# Project metadata
+.ai/
+.sisyphus/
+.omo/
+
+# Vendored test runner (fetched on demand by tests/bootstrap.sh)
+tests/vendor/
+
+# Python bytecode
+tools/transplant/__pycache__/
+
+# session/work dirs with local-only content
+.opencode-dream/
+.claude/
+.opencode-autopilot/
+.opencode/
+packing/dpkg-standalone/work/
+packing/dpkg-compressed/work/
+
+# generated indexes/outputs (release assets are the canonical copies)
+packing/Packages.gz
+packing/SHA256SUMS.txt
+packing/deb-compressed/
+tools/__pycache__/
+# oldkernel-compat T6 出货目录（compat-graft-renderer 生成：deb/pacman + MANIFEST +
+# SHA256SUMS；分发属 T7 决策，产物不入库，路径与 sha 记 evidence）
+packing/compat/
+# Node modules (local install only)
 node_modules/
-.env
-logs/
-temp/
-backups/
-*.log
-dist/
-build/
-.cache/
 
-# Memory
-memory/*.db
-memory/*.json
-
-# Demo
-*.mp4
-
-output/*
-output/*
-
-# Agent tooling state
-.openhands/
+# fleet 打包锁（跨 driver flock 串行用，运行期产物）
+packing/pacman/.fleet-pkg.lock
+# build-hygiene 构建状态清单（运行期产物，write_build_state 生成）
+packing/build-state.json

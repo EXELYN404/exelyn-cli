@@ -1,388 +1,262 @@
-# EXELYN CLI
+```
+░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀
+░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░
+░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░
+```
 
-<div align="center">
+# EXELYN AGENT
 
-*Terminal Intelligence for Termux & Linux*
-by **EXELYN 404**
+**A native Android/Termux build of the opencode AI coding agent — repackaged, rebranded, and maintained by [EXELYN 404](https://github.com/EXELYN404).**
 
-[![Node.js](https://img.shields.io/badge/Node.js-v16+-green.svg)](https://nodejs.org)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Termux%20%7C%20Linux-orange.svg)](https://termux.dev)
-[![GitHub](https://img.shields.io/badge/GitHub-EXELYN404%2Fexelyn--cli-181717?logo=github)](https://github.com/EXELYN404/exelyn-cli)
+Version **3.0.0** · Android 9+ (API 28) · aarch64 · MIT
 
-</div>
-
----
-
-## Apa Itu EXELYN CLI?
-
-**EXELYN CLI** adalah asisten AI terminal modular berbasis Node.js buatan **EXELYN 404**, dirancang khusus untuk berjalan di terminal, terutama di **Termux (Android)** dan berbagai distribusi Linux.
-
-Project ini lahir dari eksplorasi tentang bagaimana AI Agent bisa bekerja secara lokal, ringan, dan tetap berguna sehari-hari. EXELYN CLI bukan sekadar chatbot — ia adalah agent cerdas yang bisa berpikir mandiri, menggunakan berbagai tools, mengingat percakapan jangka panjang, melakukan riset real-time, menulis kode lengkap, menganalisis error, serta bekerja kolaboratif lewat sistem **Multi-Agent Crew**.
-
-> Project ini masih dalam tahap **Beta**. Beberapa fitur mungkin belum sempurna atau masih dalam penyempurnaan. Dibuat oleh **EXELYN 404** untuk eksplorasi dan pembelajaran — bukan produk komersial. Feedback dan kontribusi sangat diharapkan.
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Termux%20%C2%B7%20Android%209%2B-3fb950.svg)](https://termux.dev)
+[![Release](https://img.shields.io/badge/release-3.0.0-1f6feb.svg)](../../releases)
+[![Engine](https://img.shields.io/badge/engine-opencode%202.x%20%2F%201.19.x-8957e5.svg)](https://opencode.ai)
 
 ---
 
-## Fitur
+## What is EXELYN AGENT?
 
-| Fitur | Deskripsi |
-|-------|-----------|
-| **Multi-Agent Crew** | Tim agent (PM, Architect, Builder, Researcher, QA) yang bisa berdiskusi, berdebat, dan berkolaborasi menghasilkan kode production-ready |
-| **Natural Conversation** | Ngobrol santai pakai bahasa Indonesia sehari-hari (gue/lo), bukan robot kaku |
-| **Long-term Memory** | Mengingat percakapan dan belajar dari interaksi sebelumnya via SQLite |
-| **RAG** | Bisa membaca dan belajar dari dokumen PDF/TXT milik user |
-| **Multi AI Provider** | NVIDIA NIM, Groq, Gemini, OpenRouter, OpenAI, Ollama dengan fallback otomatis |
-| **Real-time Web Research** | Cari dan rangkum informasi terkini dari internet |
-| **Code Generation & Debugging** | Generate kode lengkap, analisis error, dan perbaiki bug secara otomatis |
-| **Emotion Engine** | Mood EXELYN CLI berubah sesuai konteks percakapan |
-| **Telegram Gateway** | Akses EXELYN CLI lewat bot Telegram |
-| **WhatsApp Gateway** | Akses EXELYN CLI lewat WhatsApp |
-| **Setup Wizard** | Konfigurasi mudah dan ramah pemula lewat node setup.js |
-| **Plugin System** | Mudah dikembangkan dengan menambahkan plugin baru |
+EXELYN AGENT is a **Termux distribution** of the open-source [opencode](https://opencode.ai) coding agent. It ships **native bionic (Android) binaries** with zero glibc dependencies, a full terminal UI, and a package layout that lets the current engine generation and the legacy one coexist on the same device.
+
+This is a **packaging and distribution project**, not a fork of the agent's model logic. The engine itself stays upstream-compatible, so every provider, model, plugin, and configuration key that works with opencode works here too.
+
+- **Native bionic runtime** — no glibc, no proot, no Linux container.
+- **Full TUI** — the real terminal interface, rendered through a bionic `libopentui.so`.
+- **Two generations side by side** — v2 mainline and v1 maintenance packages can be installed together.
+- **Offline-friendly packaging** — all runtime libraries are bundled; nothing is fetched at first launch.
+- **Same model catalog as upstream** — including the rotating free models on OpenCode Zen.
 
 ---
 
-## Persyaratan
+![EXELYN AGENT v2 TUI on Termux](assets/screenshots/exelyn-agent-v2-tui.webp)
 
-Sebelum install, pastikan ini sudah ada:
+Print the banner in your terminal:
 
-- Node.js v16+
-- Git
-- sqlite3
-
-Install di Termux:
-
-    pkg update && pkg upgrade
-    pkg install git nodejs sqlite
+```bash
+bash scripts/exelyn-banner.sh
+```
 
 ---
 
-## Instalasi
+## Package families
 
-    git clone https://github.com/EXELYN404/exelyn-cli.git
-    cd exelyn-cli
-    node setup.js
+| Package | Generation | Runtime | Size | TUI | Notes |
+|---|---|---|---|---|---|
+| `opencode` | v2 | Native bionic | ~66 MB | Full | Mainline, recommended |
+| `opencode-wrapper` | v2 | Bun-Termux loader | ~50 MB | Full | v2 wrapper appendix |
+| `opencode1` | v1 | Native bionic | ~40 MB | Full | v1 mainline |
+| `opencode1-wrapper` | v1 | glibc runtime payload | ~40 MB | Full | v1 wrapper appendix |
+| `opencode1-compressed` | v1 | Native bionic (UPX) | ~56 MB | Full | UPX-packed `.pkg.tar.gz` |
 
-Setup wizard akan otomatis memandu kamu untuk:
-- Install semua dependencies
-- Memasukkan nama kamu dan nama agent
-- Memilih provider AI dan mengisi API key
-- Menguji koneksi ke provider yang dipilih
-- Memilih model untuk setiap agent crew
-- Mengaktifkan Telegram/WhatsApp gateway (opsional)
+Within one generation, install **exactly one** of native / wrapper / compressed. v1 (`opencode1*`) and v2 (`opencode*`) may coexist.
 
----
-
-## Cara Menjalankan
-
-    npm start          # Mode chat biasa
-    npm run crew       # Mode multi-agent crew
-    node setup.js      # Jalankan ulang wizard setup
+> **Naming note.** The executable and package names remain `opencode` / `opencode1` because they are part of the upstream engine contract. **EXELYN AGENT** is the name of this distribution; the command you run is still `opencode`.
 
 ---
 
-## Contoh Penggunaan
+## Requirements
 
-Setelah npm start:
-
-    halo                                       # sapaan biasa
-    siapa kamu?                                # kenalan sama EXELYN CLI
-    browsing harga emas hari ini               # cari info realtime
-    buatkan script backup folder otomatis      # generate kode lengkap
-    fix: TypeError cannot read property        # debug dan fix error
-    pelajari dokumen.pdf                       # belajar dari dokumen
-    hitung 15% dari 850000                     # kalkulator
-
-Untuk mode crew:
-
-    npm run crew
-    Masukkan task: buat REST API dengan Express
+- Android 9.0+ (API 28)
+- [Termux](https://termux.dev) from F-Droid or GitHub releases (not the Play Store build)
+- aarch64 device
+- ~200 MB free storage
+- `bash`, `coreutils` (already present in Termux)
 
 ---
 
-## Setup .env Manual
+## Installation
 
-    cp .env.example .env
-    nano .env
+### From GitHub Releases (recommended)
 
-Contoh isi .env:
+```bash
+# pick the newest batch
+gh release list -R EXELYN404/exelyn-agent -L 3
 
-    AI_PROVIDER=groq
+# download the aarch64 deb and install it
+gh release download <TAG> -R EXELYN404/exelyn-agent \
+  -p 'opencode_*_aarch64.deb'
+dpkg -i opencode_*_aarch64.deb
+```
 
-    GROQ_API_KEY=gsk_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-    NVIDIA_API_KEY=nvapi-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-    GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-    OPENROUTER_API_KEY=sk-or-XXXXXXXXXXXXXXXXXXXXXXXXXX
-    OPENAI_API_KEY=sk-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+### Package index
 
-    OLLAMA_HOST=localhost
-    OLLAMA_PORT=11434
-    OLLAMA_MODEL=llama3.2
+When the EXELYN package index is published at `https://exelyn404.github.io/repo/install.sh`, the one-line installer is:
 
-    CREW_MODEL_PM=meta/llama-3.3-70b-instruct
-    CREW_MODEL_ARCHITECT=meta/llama-3.3-70b-instruct
-    CREW_MODEL_BUILDER=meta/llama-3.3-70b-instruct
-    CREW_MODEL_QA=meta/llama-3.3-70b-instruct
-    CREW_MODEL_RESEARCHER=meta/llama-3.3-70b-instruct
+```bash
+curl -fsSL https://exelyn404.github.io/repo/install.sh | sh -s -- --install opencode
+```
 
-    AGENT_NAME=EXELYN CLI
-    DEBUG=false
+### pacman (optional)
 
-    TELEGRAM_GATEWAY=false
-    TELEGRAM_BOT_TOKEN=
+```bash
+pacman -U opencode-<ver>-<rel>-aarch64.pkg.tar.xz
+```
 
-    WA_GATEWAY=false
-    WA_MODE=wwebjs
+### Verify
 
-JANGAN pernah upload file .env asli kamu ke GitHub!
+```bash
+opencode --version
+```
 
 ---
 
-## Provider AI yang Didukung
+## First run
 
-| Provider | Gratis | Kecepatan | Cara Daftar |
-|----------|--------|-----------|-------------|
-| Groq | Ya | Sangat Cepat | console.groq.com |
-| NVIDIA NIM | Ya | Sedang | build.nvidia.com |
-| OpenRouter | Ada free tier | Sedang | openrouter.ai |
-| Google Gemini | Ada free tier | Cepat | aistudio.google.com |
-| OpenAI | Berbayar | Cepat | platform.openai.com |
-| Ollama | Gratis lokal | Tergantung HP | ollama.ai |
+```bash
+opencode
+```
 
----
+The TUI opens with the model picker. To use **OpenCode Zen** models — including the free tier — connect your account once:
 
-## Troubleshooting
+```bash
+opencode auth login
+```
 
-**sqlite3 not found**
+Then choose a model in `/models`. Free models are marked **Free** in the list (for example Big Pickle, LongCat, MiMo, Nemotron and other rotating entries). Availability and daily limits are controlled by the upstream Zen service, not by this project.
 
-    pkg install sqlite
+### Bring your own key
 
-**NVIDIA response kosong atau timeout**
+EXELYN AGENT supports every provider opencode supports. Configure one in `~/.config/opencode/opencode.json`:
 
-    AI_PROVIDER=groq
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "openrouter": {
+      "options": { "apiKey": "{env:OPENROUTER_API_KEY}" }
+    }
+  },
+  "model": "openrouter/anthropic/claude-sonnet-4"
+}
+```
 
-**Cannot find module**
+or export the key and let opencode discover it:
 
-    npm install
-
-**Crew mode timeout**
-
-    CREW_MODEL_BUILDER=llama-3.1-8b-instant
-
-**WhatsApp Gateway tidak connect**
-
-    pkg install chromium
-
----
-
-## Struktur Project
-
-    exelyn-cli/
-    ├── agent/
-    │   ├── roles/          # chatter, builder, researcher, dll
-    │   ├── crew/           # PM, Architect, Builder, QA, Researcher
-    │   └── pipeline/       # alur per intent
-    ├── core/               # memory, emotion engine, self-awareness
-    ├── gateway/            # Telegram & WhatsApp
-    ├── provider/           # NVIDIA, Groq, Gemini, dll
-    ├── tools/              # web search, file, RAG, plugins
-    ├── utils/              # helper functions
-    ├── main.js             # entry point chat biasa
-    ├── orchestrator.js     # otak utama EXELYN CLI
-    └── setup.js            # wizard setup
+```bash
+export OPENROUTER_API_KEY="sk-or-..."
+```
 
 ---
 
-## Cara Modifikasi
+## Usage
 
-Tambah provider baru — buat provider/namaprovider.js dengan export call() dan stream(). Lihat provider/groq.js sebagai contoh.
+```bash
+opencode                    # interactive TUI
+opencode run "explain this repo"   # one-shot prompt
+opencode serve              # headless server
+opencode auth list          # show configured providers
+opencode --help
+```
 
-Tambah role agent baru — buat agent/roles/namarole.js dengan export run(ctx). Tambahkan ke pipeline di agent/pipeline/.
+Useful Termux tip: the soft keyboard cannot send `shift+tab`, so remap the agent cycle key in `~/.config/opencode/cli.json`:
 
-Tambah plugin baru — buat file di tools/plugins/namatool.js, auto-loaded tanpa perlu edit file lain.
-
----
-
-## Kontribusi
-
-1. Fork repo ini
-2. Buat branch: git checkout -b fitur-baru
-3. Commit: git commit -m tambah fitur X
-4. Push: git push origin fitur-baru
-5. Buat Pull Request
-
----
-
-## Catatan Penting
-
-- Project ini masih Beta dan terus berkembang
-- Beberapa fitur bersifat eksperimental
-- Crew mode bergantung pada kecepatan provider AI
-- Dibuat oleh EXELYN 404 untuk eksplorasi dan pembelajaran
-- Bukan produk komersial
+```jsonc
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "keybinds": { "agent.cycle": "tab" }
+}
+```
 
 ---
 
-## English
+## Upgrading
 
-### What is EXELYN CLI?
+```bash
+# deb / apt
+pkg upgrade opencode
 
-EXELYN CLI is a modular AI Agent built with Node.js by **EXELYN 404**, designed to run in the terminal, especially on Termux (Android) and Linux.
+# pacman
+pacman -Syu opencode
+```
 
-Built from scratch as an exploration project, EXELYN CLI goes beyond a simple chatbot. It can reason independently, use tools, retain long-term memory, research the web, generate complete code, debug errors, and collaborate through a Multi-Agent Crew system.
-
-> Still in Beta. Some features are experimental. Built by EXELYN 404 for learning — not a commercial product. Feedback welcome.
-
-### Features
-
-| Feature | Description |
-|---------|-------------|
-| Multi-Agent Crew | PM, Architect, Builder, Researcher, QA agents that discuss and collaborate |
-| Natural Conversation | Casual Indonesian conversation style |
-| Long-term Memory | Remembers conversations via SQLite |
-| RAG | Learns from user PDF/TXT documents |
-| Multi AI Provider | NVIDIA, Groq, Gemini, OpenRouter, OpenAI, Ollama with smart fallback |
-| Web Research | Real-time information search |
-| Code Generation | Generate complete scripts and debug errors |
-| Emotion Engine | Mood adapts to conversation context |
-| Telegram Gateway | Access via Telegram bot |
-| WhatsApp Gateway | Access via WhatsApp |
-| Setup Wizard | Beginner-friendly setup |
-| Plugin System | Easily extensible |
-
-### Installation
-
-    git clone https://github.com/EXELYN404/exelyn-cli.git
-    cd exelyn-cli
-    node setup.js
-
-### Usage
-
-    npm start          # Normal chat mode
-    npm run crew       # Multi-agent crew mode
-    node setup.js      # Re-run setup wizard
-
-### Important Notes
-
-- Still in Beta, some features are experimental
-- Built by EXELYN 404 for exploration and learning
-- Not a commercial product
-- Crew mode depends on provider speed
+Upgrades replace only the engine package. User configuration in `~/.config/opencode/` and sessions in `~/.local/share/opencode/` are preserved.
 
 ---
 
-<div align="center">
+## Build from source
 
-### Links
+The build pipeline runs **on Termux** (or a Termux-compatible bionic toolchain) and needs `make`, `python3`, `clang`, and optionally `upx`.
 
-[![GitHub](https://img.shields.io/badge/GitHub-EXELYN404%2Fexelyn--cli-181717?style=for-the-badge&logo=github)](https://github.com/EXELYN404/exelyn-cli)
-[![Issues](https://img.shields.io/badge/Issues-Report%20a%20bug-red?style=for-the-badge&logo=github)](https://github.com/EXELYN404/exelyn-cli/issues)
+```bash
+# v2 native bionic binary
+make build-native VER=2.0.0
 
----
+# UPX-compressed variant
+make build-native-upx VER=2.0.0
 
-[![Built with Termux](https://img.shields.io/badge/Built%20with-Termux-black?style=flat-square&logo=android)](https://termux.dev)
-[![Made by EXELYN 404](https://img.shields.io/badge/Made%20by-EXELYN%20404-7C3AED?style=flat-square)](https://github.com/EXELYN404)
+# deb package
+make deb-native VER=2.0.0
 
-*Dibuat oleh EXELYN 404*
+# pacman package
+make pacman-native VER=2.0.0
+```
 
-</div>
-
----
-
-## 📋 Changelog
-
-### v0.9.0 — Termux:API & Tool Calling (Mei 2026)
-
-**Fitur Baru:**
-- Integrasi Termux:API — baca SMS, kirim notifikasi, ambil foto (depan/belakang), TTS, cek lokasi GPS, baterai, clipboard
-- Tool Caller berbasis LLM — EXELYN CLI mutusin sendiri kapan pakai tool, tanpa pattern matching kaku
-- Foto kamera bisa langsung dikirim ke Telegram
-- Crew mode: task simpel langsung 1 subtask tanpa over-breakdown
-- Builder sekarang nyimpen hasil build ke folder `output/` biar tidak campur sama kode EXELYN CLI
-- Setup wizard support CLI flags: `--gateway`, `--provider`, `--identity`, `--models`, `--full`
-
-**Bug Fix:**
-- Output checker/verifier tidak bocor ke Telegram
-- Self-awareness tidak lagi return dump teknis mentah
-- Chatter null check — fallback ke LLM kalau tidak ada jawaban spesifik
-- Classifier detect termux commands dengan benar
+Full maintainer reference: [`docs/build/make-maintainer.md`](docs/build/make-maintainer.md).
 
 ---
 
-## 🗺️ Roadmap menuju v1.0
+## Project layout
 
-Project ini aktif dikembangkan menuju **v1.0 stable release**. Yang sedang dan akan dikerjakan:
-
-- [ ] Stabilisasi semua fitur yang ada
-- [ ] Self-improvement loop — EXELYN CLI bisa edit kodenya sendiri
-- [ ] Scheduled tasks — jalanin task otomatis terjadwal
-- [ ] Voice input via Termux:API microphone
-- [ ] Web UI (opsional)
-- [ ] Dokumentasi lengkap per modul
-- [ ] Test coverage
-
-Kalau lo mau ikut kontribusi atau punya ide fitur, buka Issue atau Pull Request — semua masukan sangat diterima!
-
-
----
-
-## 🔄 Update EXELYN CLI
-
-EXELYN CLI punya fitur auto-update bawaan yang menarik pembaruan dari repositori resmi `EXELYN404/exelyn-cli`. Ada 2 cara update:
-
-### Cara 1 — Update via Command (Recommended)
-Langsung ketik di dalam EXELYN CLI:
-
-    update
-
-EXELYN CLI akan otomatis:
-1. Cek apakah ada versi terbaru di GitHub
-2. Download update terbaru
-3. Install dependencies baru kalau ada
-4. Kasih tau kalau update berhasil
-
-Setelah update, restart EXELYN CLI:
-
-    exit
-    npm start
-
-### Cara 2 — Update Manual via Git
-
-    cd exelyn-cli
-    git pull origin main
-    npm install
-    npm start
-
-### Auto Notif Update
-Setiap kali `npm start`, EXELYN CLI otomatis cek update di background. Kalau ada versi baru, akan muncul notifikasi kuning di atas:
-
-    ╔══════════════════════════════════════════════╗
-    ║  🆕 UPDATE TERSEDIA!                         ║
-    ╚══════════════════════════════════════════════╝
-    Ketik "update" untuk update otomatis
-
-> **Catatan:** Pastikan koneksi internet aktif saat update. Data dan konfigurasi (.env) tidak akan terhapus saat update.
-
+```
+.
+├── Makefile              # build orchestration
+├── scripts/              # build, packaging and launcher scripts
+├── patches/              # Android/Termux patches for the upstream engine
+├── packing/              # deb / pacman metadata
+├── tools/                # transplant, UPX, PTY and helper tooling
+├── tests/                # bats unit tests and smoke checks
+├── docs/                 # install, build, packaging and reference docs
+└── assets/               # screenshots and artwork
+```
 
 ---
 
-## 📢 Catatan Update — Browsing Real-time (v0.9.1)
+## Documentation
 
-Minta maaf untuk pengguna yang sebelumnya mencoba fitur browsing real-time EXELYN CLI — fitur ini sebelumnya tidak berfungsi dengan baik dan sering memberikan jawaban tidak akurat atau tidak bisa menemukan data sama sekali.
-
-**Update v0.9.1 memperbaiki ini sepenuhnya:**
-- Sekarang EXELYN CLI benar-benar fetch konten dari website secara langsung
-- Hasil lebih akurat dengan data spesifik (harga, angka, fakta)
-- Menyebutkan sumber informasi
-- Cache 30 menit biar tidak fetch ulang untuk pertanyaan yang sama
-
-Contoh yang sekarang sudah bisa:
-
-    harga emas sekarang?
-    kurs dollar hari ini
-    berita terbaru tentang AI
-    cuaca jakarta hari ini
-    harga bitcoin sekarang
+| Topic | Document |
+|---|---|
+| Install both generations | [`docs/install/dual-track-install.md`](docs/install/dual-track-install.md) |
+| Migrate v1 → v2 | [`docs/install/migration-v1-to-v2.md`](docs/install/migration-v1-to-v2.md) |
+| Package families | [`docs/packaging/package-families.md`](docs/packaging/package-families.md) |
+| Build reference | [`docs/build/make-maintainer.md`](docs/build/make-maintainer.md) |
+| Runtime transplant | [`docs/build/transplant.md`](docs/build/transplant.md) |
+| Release runbook | [`docs/runbooks/release-runbook.md`](docs/runbooks/release-runbook.md) |
+| Docs index | [`docs/README.md`](docs/README.md) |
 
 ---
+
+## Upstream compatibility
+
+EXELYN AGENT deliberately keeps the following **upstream identifiers** unchanged, because the engine depends on them:
+
+| Identifier | Why it stays |
+|---|---|
+| `opencode` / `opencode1` executable and package names | Engine contract; launchers and upgrade paths depend on it |
+| `OPENCODE_*` environment variables | Read directly by the engine |
+| `~/.config/opencode`, `~/.local/share/opencode`, `~/.cache/opencode` | Engine-controlled state roots |
+| `opencode/<model>` model IDs and `OpenCode Zen` | Provider routing on the upstream gateway |
+| `opencode.ai` schema/config URLs | Configuration schema resolution |
+| `github.com/anomalyco/opencode` | Upstream source used by the build pipeline |
+
+Everything the project itself owns — repository name, documentation, release titles, package descriptions, maintainer metadata and artwork — is branded **EXELYN AGENT** by **EXELYN 404**.
+
+---
+
+## Versioning
+
+- **Distribution version:** `3.0.0` (this repository).
+- **Engine versions packaged:** v2 `2.0.x – 2.1.x`, v1 `1.18.x – 1.19.x`.
+- Release batches use rolling tags (`PushYYMMDD`) and ship SHA-256 manifests.
+
+---
+
+## License & credits
+
+This distribution is released under the **MIT License** — see [`LICENSE`](LICENSE).
+
+It packages [opencode](https://github.com/anomalyco/opencode), an MIT-licensed open-source project by Anomaly and its contributors. All upstream copyright notices and license terms continue to apply. EXELYN AGENT adds only the Android/Termux build, packaging and distribution layer.
+
+**Maintainer:** EXELYN 404 · <exelyn404@users.noreply.github.com>

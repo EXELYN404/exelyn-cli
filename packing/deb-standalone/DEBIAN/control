@@ -1,0 +1,13 @@
+Package: opencode-wrapper-standalone
+Version: ${OPENCODE_VERSION}
+Architecture: ${ARCHITECTURE}
+Maintainer: EXELYN 404 <exelyn404@users.noreply.github.com>
+Section: utils
+Priority: optional
+Depends: glibc, openssl-glibc, bash, ncurses
+Conflicts: opencode-wrapper
+Description: EXELYN AGENT glibc standalone (frozen single-version rollback package)
+ Single frozen version for rollback only. Coexists with the native
+ `opencode` package (no conflicts on literal `opencode`) but is mutually
+ exclusive with `opencode-wrapper` (both ship bin/opencode-wrapper entry).
+ Independent lib prefix usr/lib/opencode-wrapper/.
