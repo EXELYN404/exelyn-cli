@@ -1,20 +1,20 @@
-# Compressed 线契约（opencode1-compressed / UPX-packed）
+# Compressed 线契约（exelyn1-compressed / UPX-packed）
 
 
 > 状态：active ｜ 适用版本：v1/v2
 
-> 适用：`opencode1-compressed` deb（`scripts/package/package_deb_compressed.sh`）
+> 适用：`exelyn1-compressed` deb（`scripts/package/package_deb_compressed.sh`）
 > 与 pacman 包（`scripts/package/package_pacman_compressed.sh` + `packing/pacman/PKGBUILD.compressed`）。
 
 ## Launcher-only 契约
 
 compressed 包内的压制 runtime（`$PREFIX/lib/opencode1/runtime/opencode`）
-**只允许经 `opencode1` launcher 调用**，不允许直跑 runtime。
+**只允许经 `exelyn1` launcher 调用**，不允许直跑 runtime。
 
-- launcher（`scripts/opencode1-launcher.sh`）在 exec 前设置
+- launcher（`scripts/exelyn1-launcher.sh`）在 exec 前设置
   `LD_LIBRARY_PATH`，覆盖 runtime 的 `DT_RUNPATH $ORIGIN/../lib/opencode`
   解析（crhandler shim 等）。
-- 两个打包器都有构建期 guard：payload 必含 launcher（`bin/opencode1`）
+- 两个打包器都有构建期 guard：payload 必含 launcher（`bin/exelyn1`）
   与 crhandler shim，缺一即 FATAL。
 
 ## 机制一句话
@@ -31,7 +31,7 @@ $ $PREFIX/lib/opencode1/runtime/opencode --version
 CANNOT LINK: library "libopencode-crhandler.so" not found
 ```
 
-这不是包损坏：请改用 `opencode1 --version`。
+这不是包损坏：请改用 `exelyn1 --version`。
 
 ## 陈旧 runtime 隔离（native 包安装钩子）
 
@@ -44,7 +44,7 @@ o s c a r 机上有 6 月期 1.17.9，159M）。native deb/pacman 安装钩子�
 2. `dpkg -S` / `pacman -Qo` 判定无包拥有；
 3. `file` 头与本包 runtime 同架构（aarch64 ELF）。
 
-动作 = 改名备份 `opencode.stale-<日期>`（**绝不 rm**，删除由用户手动）。
+动作 = 改名备份 `exelyn.stale-<日期>`（**绝不 rm**，删除由用户手动）。
 若不满足条件则原样保留，仅在同名备份已存在等边缘情况下跳过。
 
 ## pty 拼接（可选资产，BUN_PTY_LIB 契约）
@@ -89,7 +89,7 @@ shim 源码在 `tools/bun-pty-splice/shim.c`（canary 需设
   shim 构造器（canary）触发证明 DT_NEEDED 链生效；
 - launcher 注入后 `/proc/<pid>/environ` 见
   `BUN_PTY_LIB=/data/data/com.termux/files/usr/lib/opencode1/pty/librust_pty_arm64_musl_patched.so`；
-- `opencode1 --version` 回归通过；会话期（TUI 内真实 pty 会话）验证
+- `exelyn1 --version` 回归通过；会话期（TUI 内真实 pty 会话）验证
   **延后**：JIT 层崩溃未修（todo 1/2），headless `run` 亦不加载 pty
   （pty 仅在终端会话路径加载）。
 
@@ -101,23 +101,23 @@ shim 源码在 `tools/bun-pty-splice/shim.c`（canary 需设
 
 ## 过渡期命名注记（2026-10-02）
 
-`opencode1-compressed` 包名沿用 v1 时代（当时装 v1 压缩件 1.18.32-3）；RC4 起该名位实际装载
+`exelyn1-compressed` 包名沿用 v1 时代（当时装 v1 压缩件 1.18.32-3）；RC4 起该名位实际装载
 **v2 compressed**（2.0.12-1，B2 musl 系拼接线）。族代与版本号在旧 db 快照期会错位迷惑
-（`pacman -S opencode1` 仍解析 v1 native 1.18.33-3，与 compressed 位按 D1 互斥）。
+（`pacman -S exelyn1` 仍解析 v1 native 1.18.33-3，与 compressed 位按 D1 互斥）。
 解冻期动作：db 再生同步 2.0.12-1；RC6 命名决策（RFC #29）定「改名 + replace 迁移」或延续。
 → 命名红线已由用户裁决终局（o1 族只许 v1；2.0.12-1 误装 o1 位已卸除），终局规则见下节。
 
 ## 族名治理（2026-10-02 终局）
 
-- **`opencode1*` 族（opencode1 / opencode1-compressed）= v1 专用**：o1 族只许装 v1 件，
+- **`exelyn1*` 族（exelyn1 / exelyn1-compressed）= v1 专用**：o1 族只许装 v1 件，
   不许装 v2（命名红线，task-formal-install.txt 用户裁决；污染期 v2 所写的 o1 db 已隔离
   改名 `opencode.db.polluted-20261002`，零删除可回滚）。
-- **v2 压缩线正名 `opencode-compressed`**：经 `OCOMP_FAMILY=opencode` 参数化现有打包脚本
-  产出（f126a18，v1 默认路径字节级不变），派生 launcher `scripts/opencode-launcher.sh`
-  （同代共用裸 XDG 根、无 49376 端口分代注入）。deb 身份：`Provides: opencode (= $VERSION)`
-  + `Conflicts: opencode, opencode-wrapper, opencode-wrapper-standalone`；pacman `.PKGINFO`
-  同构（provides/conflict）——与 v2 native `opencode` **同槽互斥**，装压缩件即替换 native 位。
-- **双族并存实证（oscar 终态，task-ocomp-graft.txt 换装后）**：`opencode-compressed 2.0.12-2`
-  与 `opencode1-compressed 1.18.32-3` 在同一台 oscar（pacman db）共存，分代路径
-  `lib/opencode` vs `lib/opencode1` 互不干扰；`opencode --version` → 2.0.12、
-  `opencode1 --version` → 1.18.32 双 rc=0。
+- **v2 压缩线正名 `exelyn-compressed`**：经 `OCOMP_FAMILY=exelyn` 参数化现有打包脚本
+  产出（f126a18，v1 默认路径字节级不变），派生 launcher `scripts/exelyn-launcher.sh`
+  （同代共用裸 XDG 根、无 49376 端口分代注入）。deb 身份：`Provides: exelyn (= $VERSION)`
+  + `Conflicts: exelyn, exelyn-wrapper, exelyn-wrapper-standalone`；pacman `.PKGINFO`
+  同构（provides/conflict）——与 v2 native `exelyn` **同槽互斥**，装压缩件即替换 native 位。
+- **双族并存实证（oscar 终态，task-ocomp-graft.txt 换装后）**：`exelyn-compressed 2.0.12-2`
+  与 `exelyn1-compressed 1.18.32-3` 在同一台 oscar（pacman db）共存，分代路径
+  `lib/opencode` vs `lib/opencode1` 互不干扰；`exelyn --version` → 2.0.12、
+  `exelyn1 --version` → 1.18.32 双 rc=0。

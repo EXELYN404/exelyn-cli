@@ -17,7 +17,7 @@ command -v dpkg-deb >/dev/null 2>&1 || {
 if [[ -z "${ARCH_DEB:-}" ]]; then
 	ARCH_DEB="$(dpkg --print-architecture)"
 fi
-[[ -x "$STAGED_PREFIX/bin/opencode" ]] || {
+[[ -x "$STAGED_PREFIX/bin/exelyn" ]] || {
 	echo "Error: missing staged launcher" >&2
 	exit 1
 }
@@ -46,31 +46,32 @@ fi
 }
 DEB_ROOT="$ROOT_DIR/packing/dpkg/work"
 OUT_DIR="$ROOT_DIR/packing/dpkg"
-OUT_FILE="$OUT_DIR/opencode1-wrapper_${VERSION}_${ARCH_DEB}.deb"
+OUT_FILE="$OUT_DIR/exelyn1-wrapper_${VERSION}_${ARCH_DEB}.deb"
 
 rm -rf "$DEB_ROOT"
 mkdir -p "$DEB_ROOT/DEBIAN" "$DEB_ROOT$PREFIX" "$OUT_DIR"
 chmod 755 "$DEB_ROOT" "$DEB_ROOT/DEBIAN"
-[[ -f "$ROOT_DIR/scripts/opencode1-launcher.sh" ]] || {
-	echo "Error: scripts/opencode1-launcher.sh missing (launcher source)" >&2; exit 1; }
+[[ -f "$ROOT_DIR/scripts/exelyn1-launcher.sh" ]] || {
+	echo "Error: scripts/exelyn1-launcher.sh missing (launcher source)" >&2; exit 1; }
 # v12.1 layered: staged runtime (identical sha to staged bin) ships at its
-# native path + XDG-isolating launcher at bin/opencode1 (previously the staged
+# native path + XDG-isolating launcher at bin/exelyn1 (previously the staged
 # runtime was asserted but never shipped).
 install -D -m755 "$STAGED_PREFIX/lib/opencode/runtime/opencode" "$DEB_ROOT$PREFIX/lib/opencode/runtime/opencode"
-install -D -m755 "$ROOT_DIR/scripts/opencode1-launcher.sh" "$DEB_ROOT$PREFIX/bin/opencode1"
+install -D -m755 "$ROOT_DIR/scripts/exelyn1-launcher.sh" "$DEB_ROOT$PREFIX/bin/exelyn1"
+ln -sfn exelyn1 "$DEB_ROOT$PREFIX/bin/opencode1"
 
 cat >"$DEB_ROOT/DEBIAN/control" <<EOF
-Package: opencode1-wrapper
+Package: exelyn1-wrapper
 Version: $VERSION${DEB_REV:-}
 Architecture: $ARCH_DEB
 Maintainer: $MAINTAINER
 Section: utils
 Priority: optional
-Breaks: opencode-wrapper (<< $VERSION), opencode1-glibc (<< $VERSION)
-Conflicts: opencode (<< 2.0.0), opencode1-native, opencode1-compressed, opencode1-glibc
-Replaces: opencode-wrapper (<< 2.0.0), opencode-glibc (<< 2.0.0), opencode1-glibc
-Description: EXELYN AGENT AI coding assistant for Termux (v1 wrapper; installs as opencode1 alongside v2 opencode)
- Alternative provider: opencode1-native (stable mainline since 27/28, full TUI).
+Breaks: exelyn-wrapper (<< $VERSION), opencode-wrapper (<< $VERSION), opencode1-glibc (<< $VERSION)
+Conflicts: opencode (<< 3.0.0), exelyn, exelyn1-native, exelyn1-compressed, opencode1-native, opencode1-compressed, opencode1-glibc
+Replaces: exelyn-wrapper (<< 3.0.0), opencode-wrapper (<< 2.0.0), opencode-glibc (<< 2.0.0), opencode1-glibc
+Description: EXELYN AGENT AI coding assistant for Termux (v1 wrapper; installs as exelyn1 alongside v2 exelyn)
+ Alternative provider: exelyn1-native (stable mainline since 27/28, full TUI).
 Depends: bash, ncurses
 EOF
 
@@ -83,10 +84,10 @@ echo "DEB package created: $OUT_FILE"
 # B1 payload gate (ISSUS@001): launcher + non-empty runtime must ship, and no
 # doubled directory (bin/bin, lib/lib, share/share) may ever appear (field
 # incident layout). Termux dpkg maps data/data/com.termux/files/... paths, so
-# the entry must sit at $PREFIX/bin/opencode1.
+# the entry must sit at $PREFIX/bin/exelyn1.
 PAYLOAD_LIST=$(dpkg-deb -c "$OUT_FILE")
-grep -qE "\./?${PREFIX#/}/bin/opencode1$" <<<"$PAYLOAD_LIST" || {
-	echo "FATAL: deb payload missing $PREFIX/bin/opencode1 launcher" >&2
+grep -qE "\./?${PREFIX#/}/bin/exelyn1$" <<<"$PAYLOAD_LIST" || {
+	echo "FATAL: deb payload missing $PREFIX/bin/exelyn1 launcher" >&2
 	echo "$PAYLOAD_LIST" >&2
 	exit 1
 }

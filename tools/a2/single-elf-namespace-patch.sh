@@ -3,7 +3,7 @@ set -euo pipefail
 
 # single-elf-namespace-patch.sh — bake the opencode1 isolation namespace into
 # the v1 runtime at build time, so bin/opencode1 can be the payload itself and
-# the bash launcher (scripts/opencode1-launcher.sh) becomes unnecessary.
+# the bash launcher (scripts/exelyn1-launcher.sh) becomes unnecessary.
 #
 # Single-ELF namespace bake. XDG-ignoring (A+) is the DEFAULT for the v1 line.
 #

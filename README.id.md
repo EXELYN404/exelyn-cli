@@ -33,6 +33,10 @@ Ini adalah **proyek packaging dan distribusi**, bukan fork dari logika model age
 
 ![TUI EXELYN AGENT v2 di Termux](assets/screenshots/exelyn-agent-v2-tui.webp)
 
+*Wordmark di build terbaru bertuliskan **EXELYN AGENT**; tangkapan layar ini dibuat sebelum perubahan wordmark.*
+
+> Wordmark **EXELYN AGENT** dikompilasi ke build sumber v2 (`make family-v2-native` / `family-v2-compressed`). Jalur v1 dan glibc-wrapper dihidupkan kembali dari binary upstream, jadi splash-nya masih bawaan upstream.
+
 Tampilkan banner di terminal:
 
 ```bash
@@ -45,15 +49,15 @@ bash scripts/exelyn-banner.sh
 
 | Paket | Generasi | Runtime | Ukuran | TUI | Catatan |
 |---|---|---|---|---|---|
-| `opencode` | v2 | Native bionic | ~66 MB | Penuh | Mainline, direkomendasikan |
-| `opencode-wrapper` | v2 | Loader Bun-Termux | ~50 MB | Penuh | Lampiran wrapper v2 |
-| `opencode1` | v1 | Native bionic | ~40 MB | Penuh | Mainline v1 |
-| `opencode1-wrapper` | v1 | Payload runtime glibc | ~40 MB | Penuh | Lampiran wrapper v1 |
-| `opencode1-compressed` | v1 | Native bionic (UPX) | ~56 MB | Penuh | Paket `.pkg.tar.gz` UPX |
+| `exelyn` | v2 | Native bionic | ~66 MB | Penuh | Mainline, direkomendasikan |
+| `exelyn-wrapper` | v2 | Loader Bun-Termux | ~50 MB | Penuh | Lampiran wrapper v2 |
+| `exelyn1` | v1 | Native bionic | ~40 MB | Penuh | Mainline v1 |
+| `exelyn1-wrapper` | v1 | Payload runtime glibc | ~40 MB | Penuh | Lampiran wrapper v1 |
+| `exelyn1-compressed` | v1 | Native bionic (UPX) | ~56 MB | Penuh | Paket `.pkg.tar.gz` UPX |
 
-Dalam satu generasi, pasang **tepat satu** dari native / wrapper / compressed. v1 (`opencode1*`) dan v2 (`opencode*`) boleh berdampingan.
+Dalam satu generasi, pasang **tepat satu** dari native / wrapper / compressed. v1 (`exelyn1*`) dan v2 (`exelyn*`) boleh berdampingan.
 
-> **Catatan penamaan.** Nama executable dan paket tetap `opencode` / `opencode1` karena itu bagian dari kontrak mesin upstream. **EXELYN AGENT** adalah nama distribusi ini; perintah yang kamu jalankan tetap `opencode`.
+> **Catatan penamaan.** Perintah yang terpasang adalah **`exelyn`** (v2) dan **`exelyn1`** (v1). Nama lama `opencode` / `opencode1` dipertahankan sebagai symlink kompatibilitas agar skrip lama tetap berjalan. Identifier milik mesin — root konfigurasi, variabel `OPENCODE_*`, model ID, dan URL upstream — sengaja tetap memakai nama upstream.
 
 ---
 
@@ -77,8 +81,8 @@ gh release list -R EXELYN404/exelyn-agent -L 3
 
 # unduh deb aarch64 lalu pasang
 gh release download <TAG> -R EXELYN404/exelyn-agent \
-  -p 'opencode_*_aarch64.deb'
-dpkg -i opencode_*_aarch64.deb
+  -p 'exelyn_*_aarch64.deb'
+dpkg -i exelyn_*_aarch64.deb
 ```
 
 ### Indeks paket
@@ -86,19 +90,19 @@ dpkg -i opencode_*_aarch64.deb
 Jika indeks paket EXELYN sudah dipublikasikan di `https://exelyn404.github.io/repo/install.sh`, installer satu barisnya:
 
 ```bash
-curl -fsSL https://exelyn404.github.io/repo/install.sh | sh -s -- --install opencode
+curl -fsSL https://exelyn404.github.io/repo/install.sh | sh -s -- --install exelyn
 ```
 
 ### pacman (opsional)
 
 ```bash
-pacman -U opencode-<ver>-<rel>-aarch64.pkg.tar.xz
+pacman -U exelyn-<ver>-<rel>-aarch64.pkg.tar.xz
 ```
 
 ### Verifikasi
 
 ```bash
-opencode --version
+exelyn --version
 ```
 
 ---
@@ -106,13 +110,13 @@ opencode --version
 ## Pertama kali dijalankan
 
 ```bash
-opencode
+exelyn
 ```
 
 TUI akan terbuka dengan pemilih model. Untuk memakai model **OpenCode Zen** — termasuk tier gratis — hubungkan akun sekali:
 
 ```bash
-opencode auth login
+exelyn auth login
 ```
 
 Lalu pilih model di `/models`. Model gratis ditandai **Free** di daftar (misalnya Big Pickle, LongCat, MiMo, Nemotron, dan entri bergilir lainnya). Ketersediaan serta batas harian diatur oleh layanan Zen upstream, bukan oleh proyek ini.
@@ -144,11 +148,11 @@ export OPENROUTER_API_KEY="sk-or-..."
 ## Penggunaan
 
 ```bash
-opencode                          # TUI interaktif
-opencode run "jelaskan repo ini"  # prompt sekali jalan
-opencode serve                    # server headless
-opencode auth list                # lihat provider terkonfigurasi
-opencode --help
+exelyn                          # TUI interaktif
+exelyn run "jelaskan repo ini"  # prompt sekali jalan
+exelyn serve                    # server headless
+exelyn auth list                # lihat provider terkonfigurasi
+exelyn --help
 ```
 
 Tips Termux: keyboard soft tidak bisa mengirim `shift+tab`, jadi remap tombol siklus agen di `~/.config/opencode/cli.json`:
@@ -166,10 +170,10 @@ Tips Termux: keyboard soft tidak bisa mengirim `shift+tab`, jadi remap tombol si
 
 ```bash
 # deb / apt
-pkg upgrade opencode
+pkg upgrade exelyn
 
 # pacman
-pacman -Syu opencode
+pacman -Syu exelyn
 ```
 
 Upgrade hanya mengganti paket mesin. Konfigurasi pengguna di `~/.config/opencode/` dan sesi di `~/.local/share/opencode/` tetap dipertahankan.
@@ -234,7 +238,7 @@ EXELYN AGENT sengaja mempertahankan **identifier upstream** berikut karena mesin
 
 | Identifier | Alasan dipertahankan |
 |---|---|
-| Nama executable dan paket `opencode` / `opencode1` | Kontrak mesin; launcher dan jalur upgrade bergantung padanya |
+| Nama perintah dan paket `exelyn` / `exelyn1` | Brand yang dilihat pengguna; nama lama tetap ada sebagai symlink kompatibilitas |
 | Variabel environment `OPENCODE_*` | Dibaca langsung oleh mesin |
 | `~/.config/opencode`, `~/.local/share/opencode`, `~/.cache/opencode` | Root state yang dikendalikan mesin |
 | Model ID `opencode/<model>` dan `OpenCode Zen` | Routing provider di gateway upstream |

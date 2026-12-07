@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bench-opencode.sh — EXELYN AGENT 启动性能基线基准脚本
+# bench-exelyn.sh — EXELYN AGENT 启动性能基线基准脚本
 #
 # 用途:
 #   - 量化 opencode 启动时间（warm）+ 内存驻留（RSS/HWM）+ 可执行文件尺寸
@@ -8,7 +8,7 @@
 #   - 设备分级: 旗舰-UFS / 中端-eMMC / 低端（预留 DEVICE_CLASS 参数）
 #
 # 用法:
-#   scripts/bench/bench-opencode.sh [--runs N] [--runtime PATH] [--label NAME] [--device-class ufs|emmc|low]
+#   scripts/bench/bench-exelyn.sh [--runs N] [--runtime PATH] [--label NAME] [--device-class ufs|emmc|low]
 #
 # 环境变量:
 #   OPENCODE_BENCH_RUNTIME   可选: 覆盖被测二进制路径（默认探测 $PREFIX/lib/opencode/runtime/opencode）

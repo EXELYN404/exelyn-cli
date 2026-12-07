@@ -53,7 +53,7 @@
 ## 同步节奏
 
 - 自动探测：`.github/workflows/probe-upstream.yml` 每日查 `/tags`（v2 线不发 Release）。
-- 每次版本升级前执行一次全量复核（`scripts/ci/probe-latest-opencode.sh --check`）。
+- 每次版本升级前执行一次全量复核（`scripts/ci/probe-latest-upstream.sh --check`）。
 
 ### 关键仓库
 

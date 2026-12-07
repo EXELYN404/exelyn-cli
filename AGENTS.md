@@ -23,14 +23,14 @@ exelyn-agent/
 ## WHERE TO LOOK
 | Task | Location | Notes |
 |---|---|---|
-| Build orchestration | `Makefile`, `tools/make-opencode` | `make` is source of truth; entry points: `family-v2-native`, `family-v2-compressed`, `family-native`, `family-compressed`, `family=...` dispatcher |
+| Build orchestration | `Makefile`, `tools/make-exelyn` | `make` is source of truth; entry points: `family-v2-native`, `family-v2-compressed`, `family-native`, `family-compressed`, `family=...` dispatcher |
 | v2 native build (B line) | `scripts/build-bionic.sh` | android-bun source compile; pins in `scripts/lib/build-pins.sh`; guards in `scripts/lib/build-guards.sh` |
 | v1 native build (A line) | `tools/transplant/transplant.py`, `docs/build/transplant.md` | ELF revival + TUI swap + seccomp harden |
 | Native packaging | `scripts/package/package_deb_native.sh`, `package_pacman_native.sh`, `packing/pacman/PKGBUILD.native` | package names are `opencode` (v2) / `opencode1` (v1) — never `opencode-native`; un-hardened artifacts are refused |
 | Compressed packaging | `tools/compressed-one.sh`, `scripts/package/package_deb_compressed.sh`, `package_pacman_compressed.sh` | UPX variants; contract in `docs/packaging/compressed-line.md` |
 | Wrapper appendix | `tools/produce-local.sh`, `scripts/package/package_deb.sh`, `package_pacman.sh` | glibc loader line — not the mainline |
 | Version probe (device) | `tools/probe-version.sh`, `docs/reference/version-probe.md` | install → serve → TUI → keystroke → 15 s, per package; verdict rules in `scripts/lib/probe-lib.sh` |
-| Upstream drift probe | `scripts/ci/probe-latest-opencode.sh`, `.github/workflows/probe-upstream.yml` | must query `/tags` — upstream v2 has no GitHub Releases |
+| Upstream drift probe | `scripts/ci/probe-latest-upstream.sh`, `.github/workflows/probe-upstream.yml` | must query `/tags` — upstream v2 has no GitHub Releases |
 | Release ops | `tools/fleet-push.py`, `scripts/push-stage.sh`, `docs/runbooks/release-runbook.md` | batch tags `PushYYMMDD`; never rebind or reuse an existing tag |
 | System-skill hooks | `scripts/hooks/run-system-skills.sh`, `packing/manifests/system-skills/*.json` | strict/network default to safe mode |
 | Plugin lifecycle | `tools/plugin-manager.sh`, `docs/reference/plugin-management.md` | `file://` plugin paths on Termux |
@@ -73,7 +73,7 @@ make family-v2-compressed VER=2.0.31
 make family-native VER=1.19.3
 
 # Upstream drift check (queries tags, exits 1 on drift)
-bash scripts/ci/probe-latest-opencode.sh --check
+bash scripts/ci/probe-latest-upstream.sh --check
 
 # Shell unit tests
 ./tests/run.sh

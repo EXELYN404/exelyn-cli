@@ -77,6 +77,25 @@ pkg_base_name() {
 	esac
 }
 
+# pkg_display_name NAME — EXELYN AGENT package name for a family
+# (opencode -> exelyn, opencode1 -> exelyn1, opencode-wrapper -> exelyn-wrapper).
+pkg_display_name() {
+	case "${1:-}" in
+		opencode1*) echo "${1/opencode1/exelyn1}" ;;
+		opencode*)  echo "${1/opencode/exelyn}" ;;
+		*)          echo "${1:-}" ;;
+	esac
+}
+
+# pkg_bin_name NAME — installed command name for a family (exelyn / exelyn1).
+pkg_bin_name() {
+	case "${1:-}" in
+		opencode1*) echo exelyn1 ;;
+		opencode*)  echo exelyn ;;
+		*)          echo "${1:-}" ;;
+	esac
+}
+
 # pkgrel_default — pacman pkgrel 默认值（PKGREL 环境变量优先）。
 pkgrel_default() {
 	echo "${PKGREL:-1}"

@@ -1,5 +1,5 @@
 # PKGBUILD for EXELYN AGENT on Termux
-pkgname=opencode-wrapper
+pkgname=exelyn-wrapper
 pkgver=1.1.65
 pkgrel=8
 pkgdesc='Open source coding agent for Termux with TTY+lock cleanup'
@@ -9,8 +9,8 @@ license=('MIT')
 options=('!strip' '!debug')
 
 depends=('bash' 'ncurses' 'bun')
-replaces=('opencode')
-conflicts=('opencode' 'opencode-compressed')
+replaces=('exelyn' 'opencode')
+conflicts=('exelyn' 'exelyn-compressed' 'opencode' 'opencode-compressed')
 makedepends=()
 optdepends=(
     'ripgrep: faster search'
@@ -81,7 +81,7 @@ PLACEHOLDER
         chmod 755 "$pkgdir$prefix/lib/opencode/runtime/opencode"
     fi
     
-    cat > "$pkgdir$prefix/bin/opencode" <<'LAUNCHER'
+    cat > "$pkgdir$prefix/bin/exelyn" <<'LAUNCHER'
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 
@@ -126,7 +126,8 @@ fi
 
 "$OPENCODE_CLI" "$@"
 LAUNCHER
-    chmod 755 "$pkgdir$prefix/bin/opencode"
+    chmod 755 "$pkgdir$prefix/bin/exelyn"
+    ln -sfn exelyn "$pkgdir$prefix/bin/opencode"
 }
 
 package() {
@@ -136,7 +137,7 @@ package() {
 post_install() {
     echo ""
     echo "EXELYN AGENT for Termux installed!"
-    echo "Usage: opencode"
+    echo "Usage: exelyn"
     echo ""
 }
 

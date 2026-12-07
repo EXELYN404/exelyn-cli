@@ -11,7 +11,7 @@ PKGREL="$(pkgrel_default)"
 	echo "Error: missing EXELYN AGENT runtime"
 	exit 1
 }
-[[ -x "$STAGED_PREFIX/bin/opencode" ]] || {
+[[ -x "$STAGED_PREFIX/bin/exelyn" ]] || {
 	echo "Error: missing staged launcher"
 	exit 1
 }
@@ -38,8 +38,8 @@ fi
 cd "$ROOT_DIR/packing/pacman"
 rm -rf "$ROOT_DIR/packing/pacman/pkg" "$ROOT_DIR/packing/pacman/src"
 
-TMP_MAKEPKG_CONF="$ROOT_DIR/packing/pacman/.makepkg-opencode1-wrapper.conf"
-TMP_PKGBUILD="$ROOT_DIR/packing/pacman/.PKGBUILD.opencode1-wrapper.tmp"
+TMP_MAKEPKG_CONF="$ROOT_DIR/packing/pacman/.makepkg-exelyn1-wrapper.conf"
+TMP_PKGBUILD="$ROOT_DIR/packing/pacman/.PKGBUILD.exelyn1-wrapper.tmp"
 cleanup() {
 	rm -f "$TMP_MAKEPKG_CONF" "$TMP_PKGBUILD"
 }
@@ -51,20 +51,20 @@ printf "\nPACKAGER=%q\n" "$PACKAGER_NAME" >>"$TMP_MAKEPKG_CONF"
 cp "$ROOT_DIR/packing/pacman/PKGBUILD" "$TMP_PKGBUILD"
 sed -i "s/^pkgver=.*/pkgver=$VERSION/" "$TMP_PKGBUILD"
 sed -i "s/^pkgrel=.*/pkgrel=$PKGREL/" "$TMP_PKGBUILD"
-# Bin-only + phase0 absolute convention: ship ONLY usr/bin/opencode1 under the
+# Bin-only + phase0 absolute convention: ship ONLY usr/bin/exelyn1 under the
 # termux-pacman absolute member form data/data/com.termux/files/usr/...
 # These sed commands enforce it on the temp copy as a safety net.
-sed -i '/^package() {/,/^}/c\package() {\n  mkdir -p "$pkgdir/data/data/com.termux/files/usr/bin" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime"\n  install -D -m755 "${_staged_prefix}/lib/opencode/runtime/opencode" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime/opencode"\n  install -D -m755 "$REPO_ROOT/scripts/opencode1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"\n}' "$TMP_PKGBUILD"
+sed -i '/^package() {/,/^}/c\package() {\n  mkdir -p "$pkgdir/data/data/com.termux/files/usr/bin" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime"\n  install -D -m755 "${_staged_prefix}/lib/opencode/runtime/opencode" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime/opencode"\n  install -D -m755 "$REPO_ROOT/scripts/exelyn1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/exelyn1"\n  ln -sfn exelyn1 "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"\n}' "$TMP_PKGBUILD"
 # Remove hook scripts that reference dropped files (run-system-skills.sh)
 sed -i '/^post_install() {/,/^}/d; /^post_upgrade() {/,/^}/d; /^pre_remove() {/,/^}/d; /^post_remove() {/,/^}/d' "$TMP_PKGBUILD"
 
 # B1 guard (ISSUS@001): sed does NOT fail on an unmatched range, so template
 # drift (e.g. an indented `package() {`) used to keep a stale package()
 # silently — historically binary-only with no launcher, producing an install
-# with no opencode1 command. The sed-installed launcher line is the only
+# with no exelyn1 command. The sed-installed launcher line is the only
 # marker the rewrite leaves (the template's own package() spells REPO_ROOT
 # as ${REPO_ROOT:?...}); require it before building.
-grep -qF 'install -D -m755 "$REPO_ROOT/scripts/opencode1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"' "$TMP_PKGBUILD" || {
+grep -qF 'install -D -m755 "$REPO_ROOT/scripts/exelyn1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/exelyn1"' "$TMP_PKGBUILD" || {
 	echo "FATAL: package() rewrite did not land on the PKGBUILD (template anchor drifted?)" >&2
 	exit 1
 }
@@ -77,7 +77,7 @@ echo "Pacman package created under: $ROOT_DIR/packing/pacman"
 # convention data/data/com.termux/files/usr/... — relative usr/ members resolve
 # to /usr on a standard termux-pacman machine (RootDir=/) and the transaction
 # fails with "Partition / is mounted read only".
-BUILT_PKG=$(ls "$ROOT_DIR/packing/pacman/opencode1-wrapper-${VERSION}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
+BUILT_PKG=$(ls "$ROOT_DIR/packing/pacman/exelyn1-wrapper-${VERSION}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
 if [[ -n "$BUILT_PKG" ]]; then
     REL_PAYLOAD=$(bsdtar -tf "$BUILT_PKG" | grep -E '^usr/' | head -1 || true)
     if [[ -n "$REL_PAYLOAD" ]]; then
@@ -94,8 +94,8 @@ if [[ -n "$BUILT_PKG" ]]; then
     # both ship, and no doubled directory (bin/bin, lib/lib, share/share) —
     # the field incident's exact malformed layout — may ever appear.
     PAYLOAD_LIST=$(bsdtar -tf "$BUILT_PKG")
-    grep -qx 'data/data/com.termux/files/usr/bin/opencode1' <<<"$PAYLOAD_LIST" || {
-        echo "FATAL: package payload missing data/data/com.termux/files/usr/bin/opencode1 launcher" >&2
+    grep -qx 'data/data/com.termux/files/usr/bin/exelyn1' <<<"$PAYLOAD_LIST" || {
+        echo "FATAL: package payload missing data/data/com.termux/files/usr/bin/exelyn1 launcher" >&2
         echo "$PAYLOAD_LIST" >&2
         exit 1
     }

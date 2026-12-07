@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# migrate-to-opencode1.sh — v1 (opencode) → opencode1 data migration helper
+# migrate-to-exelyn1.sh — v1 (opencode) → opencode1 data migration helper
 #
-# The opencode1* packages are mutually exclusive with v2 `opencode` packages
+# The exelyn1* packages are mutually exclusive with v2 `exelyn` packages
 # (Breaks/Conflicts/Replaces). This script handles the DATA side of the rename:
 #   backup   timestamped tarball of v1 data/config/cache/state
 #   isolate  move/reshape data into the NESTED opencode1 layout + auto-patch plugins
@@ -24,7 +24,7 @@
 #     ~/.local/state/opencode   → ~/.local/state/opencode1/opencode
 #   Flat <root>/opencode1 dirs left by the pre-v12.1 script are re-nested
 #   automatically (idempotent). Plain <root>/opencode is moved ONLY when the
-#   nested target is still empty AND no v2 opencode package is installed
+#   nested target is still empty AND no v2 exelyn package is installed
 #   (otherwise those dirs belong to live v2 — never steal them).
 #
 # Plugins hardcoding ~/.config/opencode are auto-patched (grep-discovery over
@@ -53,13 +53,13 @@ src_dirs() {
   done
 }
 
-# Plain <root>/opencode is live v2 data when a v2 opencode package is installed.
+# Plain <root>/opencode is live v2 data when a v2 exelyn package is installed.
 # v2_installed => never move plain dirs (isolate still re-nests flat opencode1).
 v2_installed() {
   if command -v pacman >/dev/null 2>&1; then
-    pacman -Qi opencode 2>/dev/null | grep -qE '^Version[[:space:]]*:[[:space:]]*2\.'
+    { pacman -Qi exelyn 2>/dev/null || pacman -Qi opencode 2>/dev/null; } | grep -qE '^Version[[:space:]]*:[[:space:]]*2\.'
   elif command -v dpkg-query >/dev/null 2>&1; then
-    dpkg-query -W -f='${Version}\n' opencode 2>/dev/null | grep -qE '^2\.'
+    dpkg-query -W -f='${Version}\n' exelyn 2>/dev/null || dpkg-query -W -f='${Version}\n' opencode 2>/dev/null | grep -qE '^2\.'
   else
     return 1
   fi
@@ -75,14 +75,14 @@ cmd_status() {
       printf '  [ ] %s\n' "$d"
     fi
   done
-  if pkg list-installed 2>/dev/null | grep -qE '^opencode1'; then
-    note "opencode1* package installed"
+  if pkg list-installed 2>/dev/null | grep -qE '^(exelyn1|opencode1)'; then
+    note "exelyn1* package installed"
   fi
-  if pkg list-installed 2>/dev/null | grep -qE '^opencode/'; then
-    ver="$(pkg show opencode 2>/dev/null | sed -n 's/^Version: //p' | head -1)"
+  if pkg list-installed 2>/dev/null | grep -qE '^(exelyn|opencode)/'; then
+    ver="$(pkg show exelyn 2>/dev/null || pkg show opencode 2>/dev/null | sed -n 's/^Version: //p' | head -1)"
     case "$ver" in
-      1.*) note "installed opencode $ver is a v1 build (package will be renamed opencode1*)" ;;
-      2.*) note "installed opencode $ver is v2 — plain dirs belong to v2, isolate will not move them" ;;
+      1.*) note "installed exelyn $ver is a v1 build (package will be renamed exelyn1*)" ;;
+      2.*) note "installed exelyn $ver is v2 — plain dirs belong to v2, isolate will not move them" ;;
     esac
   fi
 }
@@ -246,9 +246,9 @@ cmd_check() {
     printf '  %-48s plain:%s nested:%s\n' "$root" "$plain" "$nested"
   done
   if v2_installed; then
-    echo "  v2 opencode package: INSTALLED (plain roots belong to live v2 — isolate will not move them)"
+    echo "  v2 exelyn package: INSTALLED (plain roots belong to live v2 — isolate will not move them)"
   else
-    echo "  v2 opencode package: not installed"
+    echo "  v2 exelyn package: not installed"
   fi
   for root in "$CFG" "$DATA" "$CACHE" "$STATE"; do
     root1="${root}1"
@@ -315,7 +315,7 @@ cmd_isolate() {
   done
   # 2) move plain <root>/opencode -> nested, only when target still empty
   if v2_installed && [ "${OPENCODE_MIGRATE_TAKE_PLAIN:-0}" != "1" ]; then
-    note "v2 opencode package installed — plain dirs belong to live v2, not moving (set OPENCODE_MIGRATE_TAKE_PLAIN=1 to force)"
+    note "v2 exelyn package installed — plain dirs belong to live v2, not moving (set OPENCODE_MIGRATE_TAKE_PLAIN=1 to force)"
   else
     for root in "$CFG" "$DATA" "$CACHE" "$STATE"; do
       root1="${root}1"
@@ -349,7 +349,7 @@ cmd_isolate() {
 Runtime now reads <root>/opencode1/opencode (launcher XDG root + runtime suffix).
 Plugins with hardcoded plain paths were auto-patched (grep-discovery over the
 opencode1 config/cache trees). Re-run after every plugin update:
-  migrate-to-opencode1.sh patch
+  migrate-to-exelyn1.sh patch
 Verify with live fds, not declarations:
   ls -l /proc/$(pgrep -n opencode1)/fd
 Full playbook: MIGRATION-EXPERIENCE.md / docs/migration-v1-to-v2.md

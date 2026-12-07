@@ -1,11 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# opencode1 launcher — dual-generation data isolation (v12.1).
+# exelyn1 launcher — dual-generation data isolation (v12.1).
 #
 # Why: the v1 runtime hardcodes the plain `opencode/` roots (live-fd verified;
 # OPENCODE_CONFIG_DIR and friends are enumerated but NOT consumed). The four
 # XDG_*_HOME exports re-root every path under an `opencode1/` isolation prefix;
 # the runtime then appends its own `opencode/` suffix, landing in the NESTED
-# layout migrate-to-opencode1.sh isolate maintains: <root>/opencode1/opencode/.
+# layout migrate-to-exelyn1.sh isolate maintains: <root>/opencode1/opencode/.
 # v2 keeps the plain roots untouched — the two generations never share a dir.
 #
 # LD_LIBRARY_PATH covers DT_RUNPATH $ORIGIN/../lib/opencode after the runtime
@@ -23,7 +23,7 @@ export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/opencode1"
 # shim lived under the v2 root. Absent dirs are harmless — the linker skips them.
 export LD_LIBRARY_PATH="$P/lib/opencode1:$P/lib/opencode1/pty:$P/lib/opencode${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-# service-port split (readiness fix, evidence: tools/opencode-readiness-fix/):
+# service-port split (readiness fix, evidence: tools/exelyn-readiness-fix/):
 # both v2 generations default the managed service port to 0xc0de=49374, but the
 # XDG isolation keeps their registration files apart — a plain-generation daemon
 # squatting 49374 is invisible to this generation's discovery, so every
@@ -75,7 +75,7 @@ for _rt in "$P/lib/opencode1/runtime/opencode" "$P/lib/opencode/runtime/opencode
 	fi
 done
 if [ -z "$OC_RT" ]; then
-	echo "opencode1: runtime not found under $P/lib/opencode1/runtime or $P/lib/opencode/runtime" >&2
+	echo "exelyn1: runtime not found under $P/lib/opencode1/runtime or $P/lib/opencode/runtime" >&2
 	exit 127
 fi
 
@@ -136,7 +136,7 @@ if [ "$_oc_is_tui" -eq 1 ] && _oc_err="$(mktemp "${TMPDIR:-/tmp}/opencode-crash-
 		_oc_dir="$HOME/.local/share/opencode1/compat-crashes"
 		_oc_log="$_oc_dir/$(date +%Y%m%d-%H%M%S)-$$.log"
 		if mkdir -p "$_oc_dir" 2>/dev/null && {
-			printf 'product: opencode1\n'
+			printf 'product: exelyn1\n'
 			printf 'timestamp: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 			printf 'uname_r: %s\n' "$(uname -r)"
 			printf 'kernel_major: %s\n' "$(uname -r | cut -d. -f1)"
@@ -145,7 +145,7 @@ if [ "$_oc_is_tui" -eq 1 ] && _oc_err="$(mktemp "${TMPDIR:-/tmp}/opencode-crash-
 			printf -- '--- stderr tail (last 50 lines) ---\n'
 			tail -n 50 "$_oc_err"
 		} > "$_oc_log" 2>/dev/null; then
-			echo "opencode1: SIGSEGV crash record written: $_oc_log" >&2
+			echo "exelyn1: SIGSEGV crash record written: $_oc_log" >&2
 		else
 			rm -f "$_oc_log" 2>/dev/null || true
 		fi

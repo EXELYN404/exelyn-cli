@@ -40,7 +40,7 @@ DRY_RUN ?= 0
 GH = $(if $(filter 1,$(DRY_RUN)),echo "[dry-run] gh",gh)
 # Single source for the package-name split (v1 1.* -> opencode1, v2 -> opencode).
 # Replaces the 9 inline `case $(VER) in 1.*)` expressions (docs-reorg-maint E2).
-PKG_BASE = $(if $(filter 1.%,$(VER)),opencode1,opencode)
+PKG_BASE = $(if $(filter 1.%,$(VER)),exelyn1,exelyn)
 # Release staging dir: /tmp is not app-writable on Termux; honor TMPDIR
 RELEASE_DIR ?= $(if $(TMPDIR),$(TMPDIR),/tmp)/oc-release-$(TAG)
 NATIVE ?=
@@ -114,7 +114,7 @@ help:
 	@echo "  QUARANTINE: bun-base resolve failure writes bun-base.QUARANTINE.json"
 	@echo
 	@echo "━━━ [Wrapper CLI] ━━━"
-	@echo "  ./tools/make-opencode --all --ver 1.2.10 --pkg both"
+	@echo "  ./tools/make-exelyn --all --ver 1.2.10 --pkg both"
 	@echo "  TARGET_HOST=192.168.1.22 TARGET_USER=u0_a258 ./tools/upgrade-matrix.sh"
 	@echo
 	@echo "━━━ ⚠ Standalone (frozen) ━━━"
@@ -187,9 +187,9 @@ deb:
 	MAINTAINER='$(PACKAGER_NAME)' ./scripts/package/package_deb.sh
 	@if [ "$(OUTPUT_ROOT)" != "$(CURDIR)/packing" ]; then \
 		if [ "$(MIX)" = "1" ]; then \
-			mkdir -p "$(OUTPUT_ROOT)" && cp -f packing/dpkg/opencode1-wrapper_$(VER)_aarch64.deb "$(OUTPUT_ROOT)/"; \
+			mkdir -p "$(OUTPUT_ROOT)" && cp -f packing/dpkg/exelyn1-wrapper_$(VER)_aarch64.deb "$(OUTPUT_ROOT)/"; \
 		else \
-			mkdir -p "$(OUTPUT_ROOT)/deb" && cp -f packing/dpkg/opencode1-wrapper_$(VER)_aarch64.deb "$(OUTPUT_ROOT)/deb/"; \
+			mkdir -p "$(OUTPUT_ROOT)/deb" && cp -f packing/dpkg/exelyn1-wrapper_$(VER)_aarch64.deb "$(OUTPUT_ROOT)/deb/"; \
 		fi; \
 	fi
 
@@ -197,21 +197,21 @@ pacman:
 	rm -rf packing/pacman/pkg packing/pacman/src
 	PACKAGER_NAME='$(PACKAGER_NAME)' ./scripts/package/package_pacman.sh
 	@# phase0 兜底: repack any relative-convention output to absolute members (idempotent skip on absolute input)
-	@for f in packing/pacman/opencode1-wrapper-$(VER)-*.pkg.*; do \
+	@for f in packing/pacman/exelyn1-wrapper-$(VER)-*.pkg.*; do \
 		[ -f "$$f" ] || continue; \
 		bash tools/pkg-abs-repack.sh "$$f" || exit 1; \
 	done
 	@if [ "$(OUTPUT_ROOT)" != "$(CURDIR)/packing" ]; then \
 		if [ "$(MIX)" = "1" ]; then \
-			mkdir -p "$(OUTPUT_ROOT)" && cp -f packing/pacman/opencode1-wrapper-$(VER)-*.pkg.* "$(OUTPUT_ROOT)/"; \
+			mkdir -p "$(OUTPUT_ROOT)" && cp -f packing/pacman/exelyn1-wrapper-$(VER)-*.pkg.* "$(OUTPUT_ROOT)/"; \
 		else \
-			mkdir -p "$(OUTPUT_ROOT)/pacman" && cp -f packing/pacman/opencode1-wrapper-$(VER)-*.pkg.* "$(OUTPUT_ROOT)/pacman/"; \
+			mkdir -p "$(OUTPUT_ROOT)/pacman" && cp -f packing/pacman/exelyn1-wrapper-$(VER)-*.pkg.* "$(OUTPUT_ROOT)/pacman/"; \
 		fi; \
 	fi
 
 # Native provider packaging (transplant revival line, stable mainline since 27/28).
-# Provides the same `opencode` command as the wrapper packages; the two
-# providers conflict (installing one replaces the other). The wrapper line is now the appendix (renamed opencode-wrapper); native is the stable mainline.
+# Provides the same `exelyn` command as the wrapper packages; the two
+# providers conflict (installing one replaces the other). The wrapper line is now the appendix (renamed exelyn-wrapper); native is the stable mainline.
 deb-native:
 	@if [ -z "$(VER_IS_SET)" ]; then \
 		echo "Error: VER is required. Example: make deb-native VER=1.18.21"; \
@@ -714,7 +714,7 @@ clean-artifacts:
 	@echo "Cleaned artifacts for $(VER)"
 
 # clean-version: autoclean per-version intermediates after a build (four-way clean).
-#   1. $(TMPDIR)/v2src/opencode-<ver>  unpack tree (tarball *.tgz point-kept)
+#   1. $(TMPDIR)/v2src/exelyn-<ver>  unpack tree (tarball *.tgz point-kept)
 #   2. artifacts/staged + packing/{dpkg,dpkg-native,dpkg-compressed}/work + packing/pacman/{pkg,src}
 #   3. artifacts/transplant/<ver>
 #   4. artifacts/wrapper/<ver>
@@ -849,7 +849,7 @@ release-upload:
 		exit 1; \
 	fi
 	@if [ "$(NATIVE)" = "1" ] || [ "$(NATIVE)" = "STABLE" ]; then \
-		np=$(if $(filter 1.%,$(NATIVE_VER)),opencode1,opencode); \
+		np=$(if $(filter 1.%,$(NATIVE_VER)),exelyn1,exelyn); \
 		if [ ! -f "$(NATIVE_DIR)/opencode-native-revived" ] || [ -z "$$(ls -A $(NATIVE_DIR) 2>/dev/null)" ]; then \
 			echo "Error: NATIVE=$(NATIVE) but $(NATIVE_DIR) is missing or empty (anti-empty-release)" >&2; \
 			exit 1; \
@@ -877,10 +877,10 @@ release-upload:
 	if ! gh release view "$(TAG)" --repo "$(REPO)" >/dev/null 2>&1; then \
 		echo "Creating release $(TAG)..."; \
 		if [ "$(NATIVE)" = "STABLE" ]; then \
-		np=$(if $(filter 1.%,$(NATIVE_VER)),opencode1,opencode); \
-			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "EXELYN AGENT for Termux. Mainline (stable since 27/28): native bionic line - opencode-<ver>-aarch64-android-native / opencode_<ver>_aarch64.deb / opencode-<ver>-*-aarch64.pkg.* - zero-wrapper, full TUI, Android API>=28. Appendix (legacy): wrapper packages opencode1-wrapper_<ver>_aarch64.deb / opencode1-wrapper-<ver>-aarch64.pkg.tar.*." 2>&1 || exit 1; \
+		np=$(if $(filter 1.%,$(NATIVE_VER)),exelyn1,exelyn); \
+			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "EXELYN AGENT for Termux. Mainline (stable since 27/28): native bionic line - exelyn-<ver>-aarch64-android-native / exelyn_<ver>_aarch64.deb / exelyn-<ver>-*-aarch64.pkg.* - zero-wrapper, full TUI, Android API>=28. Appendix (legacy): wrapper packages exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.*." 2>&1 || exit 1; \
 		else \
-			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "Dual-track EXELYN AGENT for Termux. Track 1 (wrapper appendix, renamed opencode-wrapper): wrapper packages opencode1-wrapper_<ver>_aarch64.deb / opencode1-wrapper-<ver>-aarch64.pkg.tar.* - full TUI. Track 2 (native): v1=opencode1_<ver>_aarch64.deb / opencode1-<ver>-*-aarch64.pkg.* ; v2=opencode_* / opencode-<ver>-* / *-android-native assets - zero-wrapper, full TUI (bionic libopentui.so, W10a 5/5), Android API>=28." 2>&1 || exit 1; \
+			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "Dual-track EXELYN AGENT for Termux. Track 1 (wrapper appendix, renamed exelyn-wrapper): wrapper packages exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.* - full TUI. Track 2 (native): v1=exelyn1_<ver>_aarch64.deb / exelyn1-<ver>-*-aarch64.pkg.* ; v2=exelyn_* / exelyn-<ver>-* / *-android-native assets - zero-wrapper, full TUI (bionic libopentui.so, W10a 5/5), Android API>=28." 2>&1 || exit 1; \
 		fi; \
 	else \
 		if [ "$(REBIND)" != "1" ]; then \
@@ -891,7 +891,7 @@ release-upload:
 		echo "REBIND=1: rebinding tag $(TAG) to HEAD..."; \
 		$(GH) api -X PATCH "repos/$(REPO)/git/refs/tags/$(TAG)" -f sha="$$(git rev-parse HEAD)" >/dev/null 2>&1 || { echo "Error: tag rebind failed" >&2; exit 1; }; \
 	fi; \
-	for f in $(RELEASE_DIR)/opencode1-wrapper_*.deb $(RELEASE_DIR)/opencode1-wrapper-*.pkg.*; do \
+	for f in $(RELEASE_DIR)/exelyn1-wrapper_*.deb $(RELEASE_DIR)/exelyn1-wrapper-*.pkg.*; do \
 		if [ -f "$$f" ]; then \
 			echo "  uploading $$(basename $$f)..."; \
 			if ! $(GH) release upload "$(TAG)" "$$f" --repo "$(REPO)" --clobber 2>&1; then upload_failed=1; fi; \
@@ -899,20 +899,20 @@ release-upload:
 	done; \
 	mkdir -p "$(RELEASE_DIR)"; \
 	echo "--- Dual-track asset naming ---"; \
-	echo "    wrapper line (appendix, renamed opencode1-wrapper): opencode1-wrapper_<ver>_aarch64.deb / opencode1-wrapper-<ver>-aarch64.pkg.tar.*"; \
-	echo "    native line: v1=opencode1-<ver>* / v2=opencode-<ver>* (pkg+native-ELF+report+watcher); UPX asset stays opencode-native-<ver>-upx.xz"; \
+	echo "    wrapper line (appendix, renamed exelyn1-wrapper): exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.*"; \
+	echo "    native line: v1=exelyn1-<ver>* / v2=exelyn-<ver>* (pkg+native-ELF+report+watcher); UPX asset stays opencode-native-<ver>-upx.xz"; \
 	if [ "$(NATIVE)" = "1" ] || [ "$(NATIVE)" = "STABLE" ]; then \
-		np=$(if $(filter 1.%,$(NATIVE_VER)),opencode1,opencode); \
+		np=$(if $(filter 1.%,$(NATIVE_VER)),exelyn1,exelyn); \
 		cp "$(NATIVE_DIR)/opencode-native-revived" "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-aarch64-android-native"; \
 		cp "$(NATIVE_DIR)/report.json" "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-report.json"; \
 		tar czf "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-watcher.tar.gz" -C tools/watcher watcher shim.js install.sh; \
-		echo "=== Building native provider packages (opencode) ==="; \
+		echo "=== Building native provider packages (exelyn) ==="; \
 		MAINTAINER='$(PACKAGER_NAME)' VERSION='$(NATIVE_VER)' ./scripts/package/package_deb_native.sh; \
 		PACKAGER_NAME='$(PACKAGER_NAME)' VERSION='$(NATIVE_VER)' ./scripts/package/package_pacman_native.sh; \
 		for f in packing/pacman/$$np-$(NATIVE_VER)-*.pkg.*; do [ -f "$$f" ] || continue; bash tools/pkg-abs-repack.sh "$$f" || exit 1; done; \
-		np=$(if $(filter 1.%,$(NATIVE_VER)),opencode1,opencode); cp packing/dpkg-native/$$np_$(NATIVE_VER)_aarch64.deb "$(RELEASE_DIR)/" || exit 1; \
+		np=$(if $(filter 1.%,$(NATIVE_VER)),exelyn1,exelyn); cp packing/dpkg-native/$$np_$(NATIVE_VER)_aarch64.deb "$(RELEASE_DIR)/" || exit 1; \
 		cp packing/pacman/$$np-$(NATIVE_VER)-*.pkg.* "$(RELEASE_DIR)/" || exit 1; \
-		for f in "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-aarch64-android-native" "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-report.json" "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-watcher.tar.gz" $(RELEASE_DIR)/opencode_[0-9]*.deb $(RELEASE_DIR)/opencode-[0-9]*.pkg.*; do \
+		for f in "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-aarch64-android-native" "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-report.json" "$(RELEASE_DIR)/$$np-$(NATIVE_VER)-watcher.tar.gz" $(RELEASE_DIR)/exelyn_[0-9]*.deb $(RELEASE_DIR)/exelyn-[0-9]*.pkg.*; do \
 			echo "  uploading $$(basename $$f)..."; \
 			if ! $(GH) release upload "$(TAG)" "$$f" --repo "$(REPO)" --clobber 2>&1; then upload_failed=1; fi; \
 		done; \
@@ -921,11 +921,11 @@ release-upload:
 	echo "=== Done: https://github.com/$(REPO)/releases/tag/$(TAG) ==="
 
 # ══════════════════════════════════════════════════════════════════════
-# V2 (opencode 2.0.0 GA) — three-line build surface
+# V2 (exelyn 2.0.0 GA) — three-line build surface
 #
 # Identity: v2 replaces the v1 mainline (package name `opencode`). v1.18.31 is
 # pinned as the final v1 release. Future v1 maintenance (if any) moves to the
-# `opencode1*` package name, mutually exclusive with v2.
+# `exelyn1*` package name, mutually exclusive with v2.
 #
 #   Line                TUI   Channel                     make entry
 #   ────────────────────────────────────────────────────────────────────
@@ -1044,7 +1044,7 @@ harden-native:
 
 
 # wrapper-native: bun-termux-loader wrap of the PER-VERSION glibc standalone
-# Produces artifacts/wrapper/<ver>/opencode-wrapper-<ver> (bionic, TUI-capable)
+# Produces artifacts/wrapper/<ver>/exelyn-wrapper-<ver> (bionic, TUI-capable)
 # Input resolution (root-cause fix for the same-source bug — never share one input):
 #   V2_WRAPPER_INPUT set  -> use it verbatim
 #   VER=2.0.0            -> $(V2_WRAP_ROOT)/glibc-standalone/opencode
@@ -1075,19 +1075,19 @@ wrapper-native:
 		chmod +x "$$src"; \
 	fi; \
 	if [ ! -x "$$src" ]; then echo "Error: wrap input not executable: $$src"; exit 1; fi; \
-	python3 $(V2_LOADER_ROOT)/build.py "$$src" artifacts/wrapper/$(VER)/opencode-wrapper-$(VER) --wrapper $(V2_LOADER_ROOT)/wrapper --shim $(V2_LOADER_ROOT)/bunfs_shim.so; \
+	python3 $(V2_LOADER_ROOT)/build.py "$$src" artifacts/wrapper/$(VER)/exelyn-wrapper-$(VER) --wrapper $(V2_LOADER_ROOT)/wrapper --shim $(V2_LOADER_ROOT)/bunfs_shim.so; \
 	rm -f artifacts/wrapper/$(VER)/.input-*
-	@v="$$(artifacts/wrapper/$(VER)/opencode-wrapper-$(VER) --version 2>&1 | grep -oE 'opencode v[0-9][0-9a-z.]*' | head -1)"; \
+	@v="$$(artifacts/wrapper/$(VER)/exelyn-wrapper-$(VER) --version 2>&1 | grep -oE 'opencode v[0-9][0-9a-z.]*' | head -1)"; \
 	if [ "$$v" != "opencode v$(VER)" ]; then \
 		echo "Error: wrapper version gate failed: want [opencode v$(VER)] got [$$v]"; \
 		exit 1; \
 	fi; \
 	echo "==> wrapper version gate: $$v"
-	@sha256sum artifacts/wrapper/$(VER)/opencode-wrapper-$(VER) | awk '{print $$1}' | tee artifacts/wrapper/$(VER)/wrapper.sha256
-	@echo "==> wrapper: artifacts/wrapper/$(VER)/opencode-wrapper-$(VER) ($$(stat -c%s artifacts/wrapper/$(VER)/opencode-wrapper-$(VER)) B)"
+	@sha256sum artifacts/wrapper/$(VER)/exelyn-wrapper-$(VER) | awk '{print $$1}' | tee artifacts/wrapper/$(VER)/wrapper.sha256
+	@echo "==> wrapper: artifacts/wrapper/$(VER)/exelyn-wrapper-$(VER) ($$(stat -c%s artifacts/wrapper/$(VER)/exelyn-wrapper-$(VER)) B)"
 
 # family-v2-wrapper: per-version wrap + exact version gate + deb/pacman packaging
-# (scripts/package/package_wrapper_v2.sh: payload $PREFIX/bin/opencode + usr/bin/opencode,
+# (scripts/package/package_wrapper_v2.sh: payload $PREFIX/bin/exelyn + usr/bin/exelyn,
 #  control/PKGBUILD fields = archived verbatim decision artifacts)
 .PHONY: family-v2-wrapper
 family-v2-wrapper:

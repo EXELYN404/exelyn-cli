@@ -22,6 +22,8 @@ VERSION="$(resolve_version "$TRANSPLANT_ROOT")"
 # v1 (1.x) packages are renamed opencode1 (coexist with v2); v2 keeps `opencode`.
 # Single-source dispatch lives in lib.sh:pkg_base_name (docs-reorg-maint E2).
 PKG_NAME="$(pkg_base_name "$VERSION")"
+DISPLAY_PKG="$(pkg_display_name "$PKG_NAME")"
+BIN_NAME="$(pkg_bin_name "$PKG_NAME")"
 
 # hook_enabled NAME DEFAULT-GLOB — packaging hook registry resolver (Makefile:
 # HOOKS_ENABLE / HOOKS_DISABLE / HOOK_*_VERSIONS). HOOKS_DISABLE wins over
@@ -52,36 +54,36 @@ printf "\nPACKAGER=%q\n" "$PACKAGER_NAME" >>"$TMP_MAKEPKG_CONF"
 cp "$ROOT_DIR/packing/pacman/PKGBUILD.native" "$TMP_PKGBUILD"
 sed -i "s/^pkgver=.*/pkgver=$VERSION/" "$TMP_PKGBUILD"
 sed -i "s/^pkgrel=.*/pkgrel=$PKGREL/" "$TMP_PKGBUILD"
-sed -i "s/^pkgname=.*/pkgname=$PKG_NAME/" "$TMP_PKGBUILD"
+sed -i "s/^pkgname=.*/pkgname=$DISPLAY_PKG/" "$TMP_PKGBUILD"
 
 # v1 (opencode1) upgrade chain: old v1 opencode (<2.0.0) upgrades into this family
 if [[ "$PKG_NAME" == "opencode1" ]]; then
-    sed -i "s/^replaces=.*/replaces=('opencode<2.0.0' 'opencode-compressed<2.0.0')/" "$TMP_PKGBUILD"
-    sed -i "s/^conflicts=.*/conflicts=('opencode<2.0.0' 'opencode1-compressed' 'opencode1-wrapper' 'opencode1-wrapper-standalone')/" "$TMP_PKGBUILD"
-    OPENCODE_BIN_NAME="opencode1"
+    sed -i "s/^replaces=.*/replaces=('opencode1<3.0.0' 'opencode<2.0.0')/" "$TMP_PKGBUILD"
+    sed -i "s/^conflicts=.*/conflicts=('exelyn1-compressed' 'exelyn1-wrapper' 'exelyn1-wrapper-standalone' 'opencode1' 'opencode1-compressed' 'opencode1-wrapper' 'opencode1-wrapper-standalone')/" "$TMP_PKGBUILD"
+    OPENCODE_BIN_NAME="$BIN_NAME"
 else
-    sed -i "s/^replaces=.*/replaces=()/" "$TMP_PKGBUILD"
-    sed -i "s/^conflicts=.*/conflicts=()/" "$TMP_PKGBUILD"
-    OPENCODE_BIN_NAME="opencode"
+    sed -i "s/^replaces=.*/replaces=('opencode<3.0.0')/" "$TMP_PKGBUILD"
+    sed -i "s/^conflicts=.*/conflicts=('exelyn-wrapper' 'exelyn-compressed' 'opencode' 'opencode-wrapper' 'opencode-compressed' 'opencode-wrapper-standalone')/" "$TMP_PKGBUILD"
+    OPENCODE_BIN_NAME="$BIN_NAME"
 fi
 
 # v12.0: write the install script (.INSTALL) consumed by makepkg's install= var.
-cat > "$ROOT_DIR/packing/pacman/opencode.install" <<'OINST'
+cat > "$ROOT_DIR/packing/pacman/exelyn.install" <<'OINST'
 # v12.0: pacman-side install hook, mirroring deb postinst (package_deb_native.sh).
 # $PKG_NAME is injected as an env var into makepkg; post_install reads it to tell
 # v1 (opencode1) from v2 (opencode) installs and run the data migration exactly once.
 post_install() {
     echo ""
-    if [ "$PKG_NAME" = "opencode1" ]; then
-        echo "EXELYN AGENT1 (v1 family) installed - coexists with v2 opencode."
+    if [ "$PKG_NAME" = "exelyn1" ]; then
+        echo "EXELYN AGENT1 (v1 family) installed - coexists with v2 exelyn."
         CFG_DIR="$(printf '%s' "${XDG_CONFIG_HOME:-$HOME/.config}/opencode")"
         # Feature detection FIRST (v12.2): `check` prints the detected state
         # and exits 0 when every skip condition is met — only then does
         # isolate run, and unsilenced so the operator sees every action.
-        if { [ -e "$CFG_DIR" ] || [ -d "${CFG_DIR}1" ]; } && command -v migrate-to-opencode1.sh >/dev/null 2>&1; then
-            if migrate-to-opencode1.sh check; then
+        if { [ -e "$CFG_DIR" ] || [ -d "${CFG_DIR}1" ]; } && command -v migrate-to-exelyn1.sh >/dev/null 2>&1; then
+            if migrate-to-exelyn1.sh check; then
                 echo "Feature check: nothing to migrate — skipped (already isolated / no v1-era data / plugins clean)."
-            elif migrate-to-opencode1.sh isolate; then
+            elif migrate-to-exelyn1.sh isolate; then
                 echo "Migrated: v1 config now under opencode1/opencode (nested), plugins auto-patched (see detected-state above)."
             else
                 echo "Migration not completed (see detected-state above); data left untouched."
@@ -90,8 +92,8 @@ post_install() {
             echo "No legacy v1 config found (or already isolated); nothing to migrate."
         fi
     else
-        echo "EXELYN AGENT v2 (mainline) installed - coexists with v1 opencode1."
-        echo "Usage: opencode --version"
+        echo "EXELYN AGENT v2 (mainline) installed - coexists with v1 exelyn1."
+        echo "Usage: exelyn --version"
     fi
 }
 
@@ -104,35 +106,35 @@ OINST
 # exist (makepkg env injection is build-time only) — replace the runtime
 # test with the build-time literal so each family package prints its own
 # branch unconditionally.
-sed -i "s/if \[ \"\$PKG_NAME\" = \"opencode1\"/if [ \"$PKG_NAME\" = \"opencode1\"/" "$ROOT_DIR/packing/pacman/opencode.install"
-grep -qF "if [ \"$PKG_NAME\" = \"opencode1\"" "$ROOT_DIR/packing/pacman/opencode.install" || {
+sed -i "s/if \[ \"\$PKG_NAME\" = \"exelyn1\"/if [ \"$DISPLAY_PKG\" = \"exelyn1\"/" "$ROOT_DIR/packing/pacman/exelyn.install"
+grep -qF "if [ \"$DISPLAY_PKG\" = \"exelyn1\"" "$ROOT_DIR/packing/pacman/exelyn.install" || {
     echo "Error: .INSTALL PKG_NAME bake failed" >&2; exit 1; }
 
 # stale-serve-kill hook (issue #17): gated by the packaging hook registry —
 # default scope v2 native 2.0.[0-3] only; HOOKS_ENABLE / HOOKS_DISABLE override.
 if hook_enabled stale-serve-kill "2.0.[0-3]"; then
-  cat >> "$ROOT_DIR/packing/pacman/opencode.install" <<'OINST_HOOK'
+  cat >> "$ROOT_DIR/packing/pacman/exelyn.install" <<'OINST_HOOK'
 # stale-serve-kill (issue #17): an upgrade replaces the binary while an old
 # `serve` daemon may still hold the background-service socket -> the new TUI
 # times out waiting for it. Kill only THIS package binary's serve processes.
 stop_stale_serve() {
-    if [ "$PKG_NAME" = "opencode1" ]; then
+    if [ "$PKG_NAME" = "exelyn1" ]; then
         SRV="$PREFIX/lib/opencode1/runtime/opencode"
     else
-        SRV="$PREFIX/bin/opencode"
+        SRV="$PREFIX/bin/exelyn"
     fi
     pkill -f "^$SRV( |$)" 2>/dev/null && echo "Stopped stale serve processes (pre-upgrade instances)." || true
 }
 OINST_HOOK
-  sed -i 's/^post_install() {/post_install() {\n    stop_stale_serve/' "$ROOT_DIR/packing/pacman/opencode.install"
-  grep -q 'stop_stale_serve' "$ROOT_DIR/packing/pacman/opencode.install" || {
+  sed -i 's/^post_install() {/post_install() {\n    stop_stale_serve/' "$ROOT_DIR/packing/pacman/exelyn.install"
+  grep -q 'stop_stale_serve' "$ROOT_DIR/packing/pacman/exelyn.install" || {
     echo "Error: .INSTALL stale-serve-kill bake failed" >&2; exit 1; }
 fi
 
 # stale-runtime-quarantine: conservative rename-backup of an unowned, same-arch
 # stale runtime at $PREFIX/lib/opencode/runtime/opencode (pre-v12.1 v1-era
 # leftover). NEVER rm user files; the owner decides deletion.
-cat >> "$ROOT_DIR/packing/pacman/opencode.install" <<'OINST_STALE'
+cat >> "$ROOT_DIR/packing/pacman/exelyn.install" <<'OINST_STALE'
 quarantine_stale_runtime() {
     STALE="$PREFIX/lib/opencode/runtime/opencode"
     [ -f "$STALE" ] || return 0
@@ -149,8 +151,8 @@ quarantine_stale_runtime() {
     esac
 }
 OINST_STALE
-sed -i 's/^post_install() {/post_install() {\n    quarantine_stale_runtime/' "$ROOT_DIR/packing/pacman/opencode.install"
-grep -q 'quarantine_stale_runtime' "$ROOT_DIR/packing/pacman/opencode.install" || {
+sed -i 's/^post_install() {/post_install() {\n    quarantine_stale_runtime/' "$ROOT_DIR/packing/pacman/exelyn.install"
+grep -q 'quarantine_stale_runtime' "$ROOT_DIR/packing/pacman/exelyn.install" || {
     echo "Error: .INSTALL stale-runtime-quarantine bake failed" >&2; exit 1; }
 
 # oldkernel-compat follow-up: `.grafted` B 档 marker ships with v1 graft
@@ -164,13 +166,13 @@ fi
 PKG_NAME="$PKG_NAME" OPENCODE_NATIVE_BIN="$NATIVE_BIN" OPENCODE_BIN_NAME="$OPENCODE_BIN_NAME" REPO_ROOT="$ROOT_DIR" OPENCODE_GRAFT_MARKER="$OPENCODE_GRAFT_MARKER" makepkg --config "$TMP_MAKEPKG_CONF" -f --noconfirm -p "$TMP_PKGBUILD"
 
 echo "Native pacman package created under: $ROOT_DIR/packing/pacman"
-rm -f "$ROOT_DIR/packing/pacman/opencode.install"
+rm -f "$ROOT_DIR/packing/pacman/exelyn.install"
 
 # --- Convention guard (phase0 reversal): packages MUST use the absolute member
 # convention data/data/com.termux/files/usr/... — relative usr/ members resolve
 # to /usr on a standard termux-pacman machine (RootDir=/) and the transaction
 # fails with "Partition / is mounted read only".
-BUILT_PKG=$(ls "$ROOT_DIR/packing/pacman/${PKG_NAME}-${VERSION}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
+BUILT_PKG=$(ls "$ROOT_DIR/packing/pacman/${DISPLAY_PKG}-${VERSION}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
 if [[ -n "$BUILT_PKG" ]]; then
     REL_PAYLOAD=$(bsdtar -tf "$BUILT_PKG" | grep -E '^usr/' | head -1 || true)
     if [[ -n "$REL_PAYLOAD" ]]; then

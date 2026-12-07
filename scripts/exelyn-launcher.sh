@@ -1,13 +1,13 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# opencode launcher — v2 compressed family (opencode-compressed).
+# exelyn launcher — v2 compressed family (exelyn-compressed).
 #
-# Derived from scripts/opencode1-launcher.sh (v1 family) with two v2-era
+# Derived from scripts/exelyn1-launcher.sh (v1 family) with two v2-era
 # removals:
 # - No XDG re-root: the v2 compressed variant is the SAME generation as the
 #   v2 native mainline, so it shares the plain roots (~/.config/opencode).
 #   The XDG_*_HOME isolation is a cross-generation (v1-vs-v2) measure only.
 # - No per-generation service-port injection: with same-generation mutual
-#   exclusion (Conflicts: opencode) there is at most one v2 provider
+#   exclusion (Conflicts: exelyn) there is at most one v2 provider
 #   installed, so the stock default port 49374 is correct. The 49376
 #   port-split is a cross-generation coexistence measure, not needed here.
 #
@@ -30,7 +30,7 @@ fi
 
 OC_RT="$P/lib/opencode/runtime/opencode"
 if [ ! -x "$OC_RT" ]; then
-	echo "opencode: runtime not found under $P/lib/opencode/runtime" >&2
+	echo "exelyn: runtime not found under $P/lib/opencode/runtime" >&2
 	exit 127
 fi
 
@@ -89,7 +89,7 @@ if [ "$_oc_is_tui" -eq 1 ] && _oc_err="$(mktemp "${TMPDIR:-/tmp}/opencode-crash-
 		_oc_dir="$HOME/.local/share/opencode/compat-crashes"
 		_oc_log="$_oc_dir/$(date +%Y%m%d-%H%M%S)-$$.log"
 		if mkdir -p "$_oc_dir" 2>/dev/null && {
-			printf 'product: opencode\n'
+			printf 'product: exelyn\n'
 			printf 'timestamp: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 			printf 'uname_r: %s\n' "$(uname -r)"
 			printf 'kernel_major: %s\n' "$(uname -r | cut -d. -f1)"
@@ -98,7 +98,7 @@ if [ "$_oc_is_tui" -eq 1 ] && _oc_err="$(mktemp "${TMPDIR:-/tmp}/opencode-crash-
 			printf -- '--- stderr tail (last 50 lines) ---\n'
 			tail -n 50 "$_oc_err"
 		} > "$_oc_log" 2>/dev/null; then
-			echo "opencode: SIGSEGV crash record written: $_oc_log" >&2
+			echo "exelyn: SIGSEGV crash record written: $_oc_log" >&2
 		else
 			rm -f "$_oc_log" 2>/dev/null || true
 		fi

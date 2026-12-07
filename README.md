@@ -33,6 +33,10 @@ This is a **packaging and distribution project**, not a fork of the agent's mode
 
 ![EXELYN AGENT v2 TUI on Termux](assets/screenshots/exelyn-agent-v2-tui.webp)
 
+*The wordmark in current builds reads **EXELYN AGENT**; this screenshot predates the wordmark change.*
+
+> The **EXELYN AGENT** wordmark is compiled into the v2 source build (`make family-v2-native` / `family-v2-compressed`). The legacy v1 and glibc-wrapper lines are revived from upstream binaries, so they keep the upstream splash.
+
 Print the banner in your terminal:
 
 ```bash
@@ -45,15 +49,15 @@ bash scripts/exelyn-banner.sh
 
 | Package | Generation | Runtime | Size | TUI | Notes |
 |---|---|---|---|---|---|
-| `opencode` | v2 | Native bionic | ~66 MB | Full | Mainline, recommended |
-| `opencode-wrapper` | v2 | Bun-Termux loader | ~50 MB | Full | v2 wrapper appendix |
-| `opencode1` | v1 | Native bionic | ~40 MB | Full | v1 mainline |
-| `opencode1-wrapper` | v1 | glibc runtime payload | ~40 MB | Full | v1 wrapper appendix |
-| `opencode1-compressed` | v1 | Native bionic (UPX) | ~56 MB | Full | UPX-packed `.pkg.tar.gz` |
+| `exelyn` | v2 | Native bionic | ~66 MB | Full | Mainline, recommended |
+| `exelyn-wrapper` | v2 | Bun-Termux loader | ~50 MB | Full | v2 wrapper appendix |
+| `exelyn1` | v1 | Native bionic | ~40 MB | Full | v1 mainline |
+| `exelyn1-wrapper` | v1 | glibc runtime payload | ~40 MB | Full | v1 wrapper appendix |
+| `exelyn1-compressed` | v1 | Native bionic (UPX) | ~56 MB | Full | UPX-packed `.pkg.tar.gz` |
 
-Within one generation, install **exactly one** of native / wrapper / compressed. v1 (`opencode1*`) and v2 (`opencode*`) may coexist.
+Within one generation, install **exactly one** of native / wrapper / compressed. v1 (`exelyn1*`) and v2 (`exelyn*`) may coexist.
 
-> **Naming note.** The executable and package names remain `opencode` / `opencode1` because they are part of the upstream engine contract. **EXELYN AGENT** is the name of this distribution; the command you run is still `opencode`.
+> **Naming note.** The installed commands are **`exelyn`** (v2) and **`exelyn1`** (v1). The historical `opencode` / `opencode1` names are kept as compatibility symlinks so existing scripts keep working. Engine-owned identifiers — config roots, `OPENCODE_*` variables, model IDs and upstream URLs — intentionally keep their upstream names.
 
 ---
 
@@ -77,8 +81,8 @@ gh release list -R EXELYN404/exelyn-agent -L 3
 
 # download the aarch64 deb and install it
 gh release download <TAG> -R EXELYN404/exelyn-agent \
-  -p 'opencode_*_aarch64.deb'
-dpkg -i opencode_*_aarch64.deb
+  -p 'exelyn_*_aarch64.deb'
+dpkg -i exelyn_*_aarch64.deb
 ```
 
 ### Package index
@@ -86,19 +90,19 @@ dpkg -i opencode_*_aarch64.deb
 When the EXELYN package index is published at `https://exelyn404.github.io/repo/install.sh`, the one-line installer is:
 
 ```bash
-curl -fsSL https://exelyn404.github.io/repo/install.sh | sh -s -- --install opencode
+curl -fsSL https://exelyn404.github.io/repo/install.sh | sh -s -- --install exelyn
 ```
 
 ### pacman (optional)
 
 ```bash
-pacman -U opencode-<ver>-<rel>-aarch64.pkg.tar.xz
+pacman -U exelyn-<ver>-<rel>-aarch64.pkg.tar.xz
 ```
 
 ### Verify
 
 ```bash
-opencode --version
+exelyn --version
 ```
 
 ---
@@ -106,13 +110,13 @@ opencode --version
 ## First run
 
 ```bash
-opencode
+exelyn
 ```
 
 The TUI opens with the model picker. To use **OpenCode Zen** models — including the free tier — connect your account once:
 
 ```bash
-opencode auth login
+exelyn auth login
 ```
 
 Then choose a model in `/models`. Free models are marked **Free** in the list (for example Big Pickle, LongCat, MiMo, Nemotron and other rotating entries). Availability and daily limits are controlled by the upstream Zen service, not by this project.
@@ -144,11 +148,11 @@ export OPENROUTER_API_KEY="sk-or-..."
 ## Usage
 
 ```bash
-opencode                    # interactive TUI
-opencode run "explain this repo"   # one-shot prompt
-opencode serve              # headless server
-opencode auth list          # show configured providers
-opencode --help
+exelyn                    # interactive TUI
+exelyn run "explain this repo"   # one-shot prompt
+exelyn serve              # headless server
+exelyn auth list          # show configured providers
+exelyn --help
 ```
 
 Useful Termux tip: the soft keyboard cannot send `shift+tab`, so remap the agent cycle key in `~/.config/opencode/cli.json`:
@@ -166,10 +170,10 @@ Useful Termux tip: the soft keyboard cannot send `shift+tab`, so remap the agent
 
 ```bash
 # deb / apt
-pkg upgrade opencode
+pkg upgrade exelyn
 
 # pacman
-pacman -Syu opencode
+pacman -Syu exelyn
 ```
 
 Upgrades replace only the engine package. User configuration in `~/.config/opencode/` and sessions in `~/.local/share/opencode/` are preserved.
@@ -234,7 +238,7 @@ EXELYN AGENT deliberately keeps the following **upstream identifiers** unchanged
 
 | Identifier | Why it stays |
 |---|---|
-| `opencode` / `opencode1` executable and package names | Engine contract; launchers and upgrade paths depend on it |
+| `exelyn` / `exelyn1` command and package names | User-facing brand; the old names remain as compatibility symlinks |
 | `OPENCODE_*` environment variables | Read directly by the engine |
 | `~/.config/opencode`, `~/.local/share/opencode`, `~/.cache/opencode` | Engine-controlled state roots |
 | `opencode/<model>` model IDs and `OpenCode Zen` | Provider routing on the upstream gateway |

@@ -24,7 +24,7 @@ on:
       - scripts/ci/build-bun-armv7.sh
       - scripts/ci/build-bun-armv7-source.sh
       - scripts/ci/build-bun-armv7-native.sh
-      - scripts/ci/build-opencode-armv7.sh
+      - scripts/ci/build-armv7.sh
 
 jobs:
   armv7-cross-prebuild:
@@ -107,8 +107,8 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          chmod +x scripts/ci/build-opencode-armv7.sh
-          scripts/ci/build-opencode-armv7.sh "$OPENCODE_VERSION" out > out/logs/build-opencode-armv7.log 2>&1
+          chmod +x scripts/ci/build-armv7.sh
+          scripts/ci/build-armv7.sh "$OPENCODE_VERSION" out > out/logs/build-armv7.log 2>&1
 
       - name: Summarize build attempt status
         run: |
@@ -191,7 +191,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > out/pkgfile-template/PKGBUILD.template <<'P1'
-          pkgname=opencode
+          pkgname=exelyn
           pkgver=__OPENCODE_VERSION__
           pkgrel=1
           arch=('armv7l')
@@ -199,7 +199,7 @@ jobs:
           sha256sums=('__SHA256__')
           P1
           cat > out/pkgfile-template/debian-control.template <<'P2'
-          Package: opencode
+          Package: exelyn
           Version: __OPENCODE_VERSION__
           Architecture: armhf
           Maintainer: EXELYN 404 <exelyn404@users.noreply.github.com>

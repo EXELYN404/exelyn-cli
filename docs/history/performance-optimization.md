@@ -6,7 +6,7 @@
 **生成:** 2026-08-20  
 **基准设备:** 联想拯救者 PLC110 (aarch64 / Android 16 / API 36 / UFS, 15.7GB RAM)  
 **基线数据:** `$TMPDIR/opencode-bench-baseline-aug20.json`  
-**基准脚本:** `scripts/bench/bench-opencode.sh`
+**基准脚本:** `scripts/bench/bench-exelyn.sh`
 
 ---
 
@@ -300,11 +300,11 @@ packing/manifests/watcher.json # 安装清单 (随包安装到 $PREFIX/lib/openc
 
 ## 8. 附录: 本次实测原始过程
 
-见 `$TMPDIR/opencode-bench-baseline-aug20.json`（机器可读）+ `scripts/bench/bench-opencode.sh`（可复跑的基准工具）。
+见 `$TMPDIR/opencode-bench-baseline-aug20.json`（机器可读）+ `scripts/bench/bench-exelyn.sh`（可复跑的基准工具）。
 
 ```bash
 # 复跑基线
-bash scripts/bench/bench-opencode.sh --runs 5 --label <name> --device-class ufs \
+bash scripts/bench/bench-exelyn.sh --runs 5 --label <name> --device-class ufs \
   --runtime $PREFIX/lib/opencode/runtime/opencode \
   --bun /data/data/com.termux/files/usr/tmp/bun-android-probe/bun-linux-aarch64-android/bun
 ```

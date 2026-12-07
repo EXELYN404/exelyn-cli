@@ -59,6 +59,9 @@ jobs:
               fi
             done
           fi
+          if [[ -f "$GITHUB_WORKSPACE/tools/build-bionic/apply-branding.py" ]]; then
+            python3 "$GITHUB_WORKSPACE/tools/build-bionic/apply-branding.py" .
+          fi
 
       - name: Build EXELYN AGENT binary
         run: |
@@ -132,7 +135,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: opencode-android-${{ matrix.arch }}
+          name: exelyn-android-${{ matrix.arch }}
           path: out/bundle/
           retention-days: 30
 

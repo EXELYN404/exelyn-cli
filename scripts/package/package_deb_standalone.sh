@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# scripts/package/package_deb_standalone.sh — build the opencode-wrapper-standalone DEB
+# scripts/package/package_deb_standalone.sh — build the exelyn-wrapper-standalone DEB
 # Pure-addition standalone package: frozen single version for rollback only.
-# Coexists with `opencode` (native) and `opencode-wrapper` (no Conflicts on the
+# Coexists with `exelyn` (native) and `exelyn-wrapper` (no Conflicts on the
 # literal name `opencode`). Uses an independent work dir and control template.
 set -euo pipefail
 
@@ -27,7 +27,7 @@ fi
 	echo "Error: missing standalone staged runtime" >&2
 	exit 1
 }
-[[ -x "$STAGED_PREFIX/bin/opencode-wrapper" ]] || {
+[[ -x "$STAGED_PREFIX/bin/exelyn-wrapper" ]] || {
 	echo "Error: missing standalone staged launcher" >&2
 	exit 1
 }
@@ -46,7 +46,7 @@ fi
 
 DEB_ROOT="$ROOT_DIR/packing/dpkg-standalone/work"
 OUT_DIR="$ROOT_DIR/packing/dpkg-standalone"
-OUT_FILE="$OUT_DIR/opencode-wrapper-standalone_${VERSION}_${ARCH_DEB}.deb"
+OUT_FILE="$OUT_DIR/exelyn-wrapper-standalone_${VERSION}_${ARCH_DEB}.deb"
 
 rm -rf "$DEB_ROOT"
 mkdir -p "$DEB_ROOT/DEBIAN" "$DEB_ROOT$PREFIX" "$OUT_DIR"
@@ -55,8 +55,9 @@ cp -a "$STAGED_PREFIX/." "$DEB_ROOT$PREFIX/"
 
 # Ensure the standalone launcher is present (source of truth at repo bin/).
 mkdir -p "$DEB_ROOT$PREFIX/bin"
-cp "$ROOT_DIR/bin/opencode-wrapper" "$DEB_ROOT$PREFIX/bin/opencode-wrapper"
-chmod 755 "$DEB_ROOT$PREFIX/bin/opencode-wrapper"
+cp "$ROOT_DIR/bin/exelyn-wrapper" "$DEB_ROOT$PREFIX/bin/exelyn-wrapper"
+chmod 755 "$DEB_ROOT$PREFIX/bin/exelyn-wrapper"
+ln -sfn exelyn-wrapper "$DEB_ROOT$PREFIX/bin/opencode-wrapper"
 
 # Render control from template, substituting version/architecture.
 sed -e "s/\${OPENCODE_VERSION}/$VERSION/g" \
@@ -73,8 +74,8 @@ echo "DEB package created: $OUT_FILE"
 # B1 payload gate (ISSUS@001): launcher + non-empty runtime must ship, and no
 # doubled directory (bin/bin, lib/lib, share/share) may ever appear.
 PAYLOAD_LIST=$(dpkg-deb -c "$OUT_FILE")
-grep -qE "\./?${PREFIX#/}/bin/opencode-wrapper$" <<<"$PAYLOAD_LIST" || {
-	echo "FATAL: deb payload missing $PREFIX/bin/opencode-wrapper launcher" >&2
+grep -qE "\./?${PREFIX#/}/bin/exelyn-wrapper$" <<<"$PAYLOAD_LIST" || {
+	echo "FATAL: deb payload missing $PREFIX/bin/exelyn-wrapper launcher" >&2
 	echo "$PAYLOAD_LIST" >&2
 	exit 1
 }

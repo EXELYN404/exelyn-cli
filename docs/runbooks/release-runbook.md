@@ -3,7 +3,7 @@
 
 > 状态：active ｜ 适用版本：全代
 
-> **适用**：exelyn-agent 滚动 Push tag 发布全流程（v1 `opencode1*` 1.18.x + v2 `opencode*` 2.0.x 双代）。
+> **适用**：exelyn-agent 滚动 Push tag 发布全流程（v1 `exelyn1*` 1.18.x + v2 `exelyn*` 2.0.x 双代）。
 > **来源**：`docs/ops-lessons-rc3.md`（2026-09-28 起 RC3/RC4/RC5 实战）、`docs/native-line-evolution.md`（2026-09-28 RC4 收口期）、`docs/make-maintainer.md`、`.omo/plans/termux-asset-update.md`（v12.x changelog + TL;DR）、`Makefile` help 段。
 > **事实基线（历史）**：RC5 = Push260930 已于 2026-10-01 **撤销**（标 prerelease + REVOKED banner，见 `docs/ops-lessons-rc3.md` §11）——**不要再把它当定版发布**；RC4 = Push260928（2026-09-29，96 资产存档）。当前批次一律以 `gh release list` 为准，本文不硬编码最新 tag。
 > **旁注**：实验机 10.254.129.10:8022 于 2026-09-30 快照离线，第 9 节双机验证待设备上线。
@@ -62,7 +62,7 @@ PTY_VARIANT=musl PKGREL=5 make family-v2-native VER=2.0.18
 git clone --depth 1 --branch v2.0.18 --single-branch -q https://github.com/anomalyco/opencode "$tree"
 
 # 兜底路：tarball 下载后必须完整性校验（--max-time 截断会产出半截包）
-gzip -t opencode-<ver>.tgz          # 不过校验 = 废弃重下，禁止入构建
+gzip -t exelyn-<ver>.tgz          # 不过校验 = 废弃重下，禁止入构建
 
 # v1 glibc 附录线的上游版本核对（npm 口径；native 线独立跟踪）
 npm view opencode-linux-arm64 version
@@ -86,12 +86,12 @@ make family=wrapper,native,compressed VER=1.18.x
 
 ```bash
 make family-v2-native  VER=2.0.x     # → artifacts/build/<v>/opencode-native-revived；日志须 rc2b sweep OK
-make family-v2-wrapper VER=2.0.x     # → packing/dpkg/opencode-wrapper_<v>_aarch64.deb + packing/pacman/opencode-wrapper-<v>-*
+make family-v2-wrapper VER=2.0.x     # → packing/dpkg/exelyn-wrapper_<v>_aarch64.deb + packing/pacman/exelyn-wrapper-<v>-*
 make batch-v2 VERS='2.0.[0-18]' PKG=native    # 区间展开批量（或 PKG=wrapper）
 ./artifacts/build/<v>/opencode-native-revived --version     # 期望 opencode v2.0.x
 ```
 
-**v2 compressed**：见 `.omo/plans/v2-upx-revival.md`——UPX 三路线矩阵已裁决（2026-09-30）：R-B1(gnu)/R-B2(musl) 直压双 SIGSEGV、未压制对照全活；R-A 外包配方取证中（opencode-compressed-branch 实体未寻获）。
+**v2 compressed**：见 `.omo/plans/v2-upx-revival.md`——UPX 三路线矩阵已裁决（2026-09-30）：R-B1(gnu)/R-B2(musl) 直压双 SIGSEGV、未压制对照全活；R-A 外包配方取证中（exelyn-compressed-branch 实体未寻获）。
 
 **硬约束**：
 
@@ -155,7 +155,7 @@ gh release upload <TAG> packing/dpkg/<pkg>_<ver>_aarch64.deb            --repo E
 gh release upload <TAG> packing/pacman/<pkg>-<ver>-<rel>-aarch64.pkg.tar.xz --repo EXELYN404/exelyn-agent --clobber
 
 # 回退（2026-09-24 v12.0）：gh 直传 fake-IP 断流（EOF）→ curl -K 配置文件 + --resolve 真 IP，逐资产 201
-#   curl --resolve uploads.github.com:443:<DoH 真IP> …（样例：.omo/evidence/opencode-v2-port/rc2-rebuild/upload29-curl.sh）
+#   curl --resolve uploads.github.com:443:<DoH 真IP> …（样例：.omo/evidence/exelyn-v2-port/rc2-rebuild/upload29-curl.sh）
 #   直连真 IP 也会被 SNI 无差别 reset、DoH 逃生门同被掐 → 只能等代理放行
 
 # 指纹链（v7.1）
@@ -164,7 +164,7 @@ gh release upload <TAG> SHA256SUMS.txt --repo EXELYN404/exelyn-agent --clobber
 # ELF 资产上传前 xz -9（教义）：xz -9 -T0 artifacts/transplant/<v>/opencode-native-revived-upx
 
 # 新鲜度对账（发布门禁，RC1 12 stale 教训）：REST digest == 本地 sha256
-bash .omo/evidence/opencode-v2-port/rc2-rebuild/upload29-verify.sh
+bash .omo/evidence/exelyn-v2-port/rc2-rebuild/upload29-verify.sh
 ```
 
 - **digest 对账细则（2026-09-28）**：API `digest` 字段（`sha256:<hex>`）与本地 sha256 直接比；`--clobber` 只对 deb 生效；勿只看 upload exit 0（包体大小以本地 sha256 为准）。
@@ -177,9 +177,9 @@ bash .omo/evidence/opencode-v2-port/rc2-rebuild/upload29-verify.sh
 双语教义定稿 2026-09-09，中文版正文 canonical（实例：io 仓 `wiki/exelyn-agent/zh_CN/release/Push260906.md`）：
 
 1. GitHub release note = 英文版，第 2 行 `[中文版](<io 中文页 URL>)`；io 站 = 中文版，顶部回链 GitHub Release。frontmatter 仅 `title` / `lang`。
-2. **家族表按家族分行、只写包名/格式不写版本号**（v2 Native `opencode_*` / v2 Wrapper `opencode-wrapper_*` / v1 `opencode1*` + upx），版本区间只出现在 BUILD LOG。
+2. **家族表按家族分行、只写包名/格式不写版本号**（v2 Native `exelyn_*` / v2 Wrapper `exelyn-wrapper_*` / v1 `exelyn1*` + upx），版本区间只出现在 BUILD LOG。
 3. **BUILD LOG = Push260803 事实风格**：日期行 = 资产 `created_at`(UTC) 逐日聚合，区间记法 `v<X.Y.{a-b}>`，不逐版本枚举、无包大小、无 sha 表格；末行 `最新版:` / `Latest:`。
-4. 必带段落：互斥/共存声明（同代互斥、跨代 `opencode1*`×`opencode*` 可双装、v1 包 `<2.0.0` 界定）、Install（源配置一行 + 源装 + 手动装）、Verification（版本连续性 / SHA256SUMS / 双代矩阵 / 新鲜度）、Links。
+4. 必带段落：互斥/共存声明（同代互斥、跨代 `exelyn1*`×`exelyn*` 可双装、v1 包 `<2.0.0` 界定）、Install（源配置一行 + 源装 + 手动装）、Verification（版本连续性 / SHA256SUMS / 双代矩阵 / 新鲜度）、Links。
 5. 零 Contributors、零 `@user`；首传/补传 = first upload / backfill（勿沿用 "Lasted" 笔误）。
 
 ```text
@@ -204,12 +204,12 @@ bash .omo/evidence/opencode-v2-port/rc2-rebuild/upload29-verify.sh
 
 ```bash
 # 本机
-./artifacts/build/<v>/opencode-native-revived --version      # 或安装后 opencode --version
-python3 .omo/evidence/opencode-v2-port/rc2-rebuild/matrix_v31.py   # 期望 MATRIX_ALL_GREEN（跨代零 BLOCKED + 同代互斥 + ELF 流 sha）
+./artifacts/build/<v>/opencode-native-revived --version      # 或安装后 exelyn --version
+python3 .omo/evidence/exelyn-v2-port/rc2-rebuild/matrix_v31.py   # 期望 MATRIX_ALL_GREEN（跨代零 BLOCKED + 同代互斥 + ELF 流 sha）
 
 # 实验机（u0_a115@10.254.129.10 -p 8022，免密；2026-09-30 快照离线）
-scp -P 8022 -q packing/pacman/opencode-<ver>-<rel>-aarch64.pkg.tar.xz u0_a115@10.254.129.10:/data/data/com.termux/files/usr/tmp/
-ssh -p 8022 -o BatchMode=yes u0_a115@10.254.129.10 'pacman -U --noconfirm --overwrite "usr/*" /data/data/com.termux/files/usr/tmp/opencode-<ver>-<rel>-aarch64.pkg.tar.xz; pacman -Q opencode; timeout 30 opencode --version'
+scp -P 8022 -q packing/pacman/exelyn-<ver>-<rel>-aarch64.pkg.tar.xz u0_a115@10.254.129.10:/data/data/com.termux/files/usr/tmp/
+ssh -p 8022 -o BatchMode=yes u0_a115@10.254.129.10 'pacman -U --noconfirm --overwrite "usr/*" /data/data/com.termux/files/usr/tmp/exelyn-<ver>-<rel>-aarch64.pkg.tar.xz; pacman -Q exelyn; timeout 30 exelyn --version'
 
 # 远程矩阵（Makefile help：机器层 lifecycle）
 make matrix VERS='2.0.17 2.0.18' TARGET_HOST=10.254.129.10 TARGET_USER=u0_a115

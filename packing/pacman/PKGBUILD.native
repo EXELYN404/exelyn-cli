@@ -1,6 +1,6 @@
 # PKGBUILD for EXELYN AGENT Native (transplant revival line) on Termux
 # Built via scripts/package/package_pacman_native.sh (pkgver/pkgrel rewritten there).
-pkgname=opencode
+pkgname=exelyn
 pkgver=0.0.0
 pkgrel=1
 pkgdesc='EXELYN AGENT native Android runtime for Termux (stable mainline since 27/28, full TUI; glibc appendix is opencode-wrapper)'
@@ -13,15 +13,15 @@ depends=()
 # NOTE: no conflict on the literal 'opencode-wrapper' name: opencode-wrapper-standalone
 # provides that virtual name and MUST coexist with us. Mutual exclusion with the
 # real glibc package is enforced by its own conflicts=('opencode' ...) list.
-# v1 line installs as opencode1 (bin name + lib dir), v2 as opencode; injected by script.
-: "${OPENCODE_BIN_NAME:?OPENCODE_BIN_NAME must be set (opencode1 | opencode)}"
+# v1 line installs as exelyn1 (bin name + opencode1 lib dir), v2 as exelyn; injected by script.
+: "${OPENCODE_BIN_NAME:?OPENCODE_BIN_NAME must be set (exelyn1 | exelyn)}"
 # conflicts/replaces are injected by scripts/package/package_pacman_native.sh per version.
 conflicts=('opencode')
 replaces=()
 
 source=()
 sha256sums=()
-install="opencode.install"
+install="exelyn.install"
 
 # Location of the revived native binary, injected by the packaging script.
 : "${OPENCODE_NATIVE_BIN:?OPENCODE_NATIVE_BIN must point to opencode-native-revived}"
@@ -38,7 +38,7 @@ package() {
     # termux-pacman official absolute form `data/data/com.termux/files/usr/...`
     # (no leading slash; RootDir falls back to /).
     mkdir -p "$pkgdir/data/data/com.termux/files/usr/bin"
-    if [[ "$OPENCODE_BIN_NAME" == "opencode1" ]]; then
+    if [[ "$OPENCODE_BIN_NAME" == "exelyn1" ]]; then
         # v12.1 layered: bare runtime + XDG-isolating launcher (v2 stays bin-direct)
         install -D -m755 "$OPENCODE_NATIVE_BIN" "$pkgdir/data/data/com.termux/files/usr/lib/opencode1/runtime/opencode"
         # Same reply-batch guard as the deb path (see tools/a2/patch-v1-binary.py).
@@ -46,7 +46,7 @@ package() {
             error "v1 runtime reply-batch patch failed — refusing to package an input-dead TUI"
             return 1
         fi
-        install -D -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/opencode1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
+        install -D -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/exelyn1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/$OPENCODE_BIN_NAME"
         # oldkernel-compat follow-up: `.grafted` B 档 marker (launcher graft
         # 探测读它, 老内核机裸跑直起 TUI). sha 必须与打包 runtime 一致 —— 陈旧
         # 标记配非 graft 件直接拒打, 绝不带错标记出货。
@@ -65,11 +65,18 @@ package() {
         install -m755 "$OPENCODE_NATIVE_BIN" "$pkgdir/data/data/com.termux/files/usr/bin/$OPENCODE_BIN_NAME"
     fi
 
+    # Legacy command compatibility: keep the historical entry as a symlink.
+    if [[ "$OPENCODE_BIN_NAME" == "exelyn1" ]]; then
+        ln -sfn "$OPENCODE_BIN_NAME" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
+    else
+        ln -sfn "$OPENCODE_BIN_NAME" "$pkgdir/data/data/com.termux/files/usr/bin/opencode"
+    fi
+
     # v12.0: v1 packages ship the migration helper the .INSTALL hook calls
-    # (opencode1 only — v2 installs never run the migration branch).
-    if [[ "$OPENCODE_BIN_NAME" == "opencode1" ]]; then
-        install -m755 "$REPO_ROOT/scripts/migrate-to-opencode1.sh" "$pkgdir/data/data/com.termux/files/usr/bin/migrate-to-opencode1.sh"
-        msg "Packaged migrate-to-opencode1.sh (v1 migration helper)"
+    # (exelyn1 only — v2 installs never run the migration branch).
+    if [[ "$OPENCODE_BIN_NAME" == "exelyn1" ]]; then
+        install -m755 "$REPO_ROOT/scripts/migrate-to-exelyn1.sh" "$pkgdir/data/data/com.termux/files/usr/bin/migrate-to-exelyn1.sh"
+        msg "Packaged migrate-to-exelyn1.sh (v1 migration helper)"
     fi
 
     # W11: ship the self-activating seccomp shim when the binary references it

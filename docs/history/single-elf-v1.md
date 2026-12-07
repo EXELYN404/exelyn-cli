@@ -50,11 +50,11 @@ export const xdgCache  = env.XDG_CACHE_HOME  || path.join(home, '.cache')
 
 1. **`app` 是 `const` 字面量**，不是 env、不是构建期 define。`Flag` 里枚举了 `OPENCODE_CONFIG_DIR`（`global.ts:64` 仅在 `make()` 里读一次，作用是覆盖 `config` 单项），但**没有任何 `OPENCODE_*` env 能改 `app`**。→ wrapper 注释「被枚举但不被消费」在此得到源码级证实。
 2. **全仓单点消费**：`grep -rn 'from "xdg-basedir"' packages/*/src/` 只命中 `global.ts:3`。data/cache/config/state/tmp 五个根**全部**从这一个模块派生。→ 改一处即改全部，编译期固化是干净的。
-3. **`os.tmpdir()` 优先 `TMPDIR`**：wrapper 注释提到「私有 TMPDIR」，但 launcher 实际**没有** export TMPDIR（`scripts/opencode1-launcher.sh` 全文无 `TMPDIR`）。runtime 落 `$TMPDIR/opencode`（实测确认），与 v2 共用同一 tmp 根 —— 这是**既有共享面**，不是 wrapper 造成的。
+3. **`os.tmpdir()` 优先 `TMPDIR`**：wrapper 注释提到「私有 TMPDIR」，但 launcher 实际**没有** export TMPDIR（`scripts/exelyn1-launcher.sh` 全文无 `TMPDIR`）。runtime 落 `$TMPDIR/opencode`（实测确认），与 v2 共用同一 tmp 根 —— 这是**既有共享面**，不是 wrapper 造成的。
 
 ### 2.3 wrapper 的四个 export 做了什么
 
-`XDG_DATA_HOME=$HOME/.local/share/opencode1` + runtime 追加 `app`("opencode") ⇒ `$HOME/.local/share/opencode1/opencode/`。即**嵌套布局**（`opencode1/opencode/`），正是 `migrate-to-opencode1.sh isolate` 维护的形状。
+`XDG_DATA_HOME=$HOME/.local/share/opencode1` + runtime 追加 `app`("opencode") ⇒ `$HOME/.local/share/opencode1/opencode/`。即**嵌套布局**（`opencode1/opencode/`），正是 `migrate-to-exelyn1.sh isolate` 维护的形状。
 
 实测（隔离假 HOME）：
 
@@ -71,7 +71,7 @@ export const xdgCache  = env.XDG_CACHE_HOME  || path.join(home, '.cache')
 
 ```
 bin/opencode1                 ← ELF 本体（唯一可执行，替代 wrapper + payload 二元结构）
-lib/opencode1/migrate-to-opencode1.sh   ← 保留（数据迁移工具，非启动链）
+lib/opencode1/migrate-to-exelyn1.sh   ← 保留（数据迁移工具，非启动链）
 ```
 
 `lib/opencode1/runtime/opencode` 消除，`bin/opencode1` 直接是 runtime 本体。migrate 脚本**不并入 ELF**：它需要 `pacman -Qi opencode` 探测 v2 是否在装、需要 tar 备份、需要在 `$PREFIX` 下可被 hook 调用 —— 这些是 shell 的活，编进 ELF 反而更脆。
@@ -86,7 +86,7 @@ lib/opencode1/migrate-to-opencode1.sh   ← 保留（数据迁移工具，非启
 | `BUN_PTY_LIB` → pty so | **死代码，可删** | 运行时 `strings` 无 `BUN_PTY_LIB`；press5 已把 bionic pty 内嵌（`tools/a2/pty-embed-store-patch.sh`） |
 | `LD_PRELOAD` epoll-compat so | **v1 死代码，可删** | 运行时 `strings` 无 `epoll_pwait2`；press5 的 bun 1.4.2 已内建回退 |
 | runtime 探测 + `exec` | **随 wrapper 一起消失** | ELF 即 `bin/opencode1`，无探测需求 |
-| `migrate-to-opencode1.sh` | **保留为独立文件** | 见 §3.1 |
+| `migrate-to-exelyn1.sh` | **保留为独立文件** | 见 §3.1 |
 
 ### 3.3 `LD_LIBRARY_PATH` 必要性 —— 分变体裁决
 
@@ -170,7 +170,7 @@ wrapper 方案的路径 = `join(XDG_DATA_HOME, "opencode")` where `XDG_DATA_HOME
 | A6 | 不读 v2 数据 | 假 HOME 跑完后 `find $FAKEHOME -path '*opencode1*'` 全部命中，**零**裸 `opencode/` 根 | 防回归到撞库 |
 | A7 | 服务端口不被固定占用 | `serve` 起后随机端口可 curl 200 | 确认 v1 无需 49376 |
 | A8 | 双线共存 | 假 HOME 隔离跑 v1 + 真机 v2 并存，检查 v2 目录 mtime 不变 | 需在 oscar 复核 |
-| A9 | 迁移脚本仍可用 | `migrate-to-opencode1.sh check` 在新包下退出码语义不变 | 布局未变，应天然通过 |
+| A9 | 迁移脚本仍可用 | `migrate-to-exelyn1.sh check` 在新包下退出码语义不变 | 布局未变，应天然通过 |
 | A10 | 无 bash 依赖 | `ldd`/`readelf` 无关；实测 `bin/opencode1` 是 ELF 且 `head -c4` = `\x7fELF` | 防误装 shell 脚本 |
 | **A11** | **诱饵 XDG 下写入不外逸** | 假 HOME + `XDG_{DATA,CONFIG,STATE,CACHE}_HOME=<sandbox>/decoy-*` 跑 `debug paths` | **默认模式（A+）必须落 `$HOME/.local/share/opencode1/opencode`，零 decoy 命中**（task-27 活体验证通过）。`--no-ignore-xdg` 逃生门下预期落 decoy（§9.3） |
 
@@ -241,7 +241,7 @@ wrapper 提供、A 方案必须重新保证的不变量：
 |---|---|---|
 | data/config/state/cache 分代 | `global.ts` `app` 固化 | 无 |
 | 不覆盖 v2 目录 | 同上 | 无 |
-| 迁移期不误搬 v2 数据 | 布局不变，`migrate-to-opencode1.sh` 的 `v2_installed()` 探测逻辑不变 | 无 |
+| 迁移期不误搬 v2 数据 | 布局不变，`migrate-to-exelyn1.sh` 的 `v2_installed()` 探测逻辑不变 | 无 |
 | 插件路径 patch | 脚本独立于启动链，布局不变故 patch 目标不变 | 无 |
 | 端口不互撞 | v1 随机端口（§3.2 实测） | 已天然更强 |
 
@@ -268,9 +268,9 @@ wrapper 提供、A 方案必须重新保证的不变量：
 2. **改测试**：`packages/core/test/global.test.ts:9` 的 tmp 断言需随 §5.1 更新，否则回归门被挡。
 3. **重建**：走 press5 管线（`tools/a2/press-v5.sh` + `build-v1.sh`）产出静态 ELF。
 4. **验断言**：§5 的 A1–A11，**A2/A5/A6 为阻断门**，A11 判据随模式而定（§9.3）。
-5. **改打包**：`packing/pacman/PKGBUILD.native`（及 compressed 线）把 `install -D … runtime/opencode` 改为 `install -D -m755 "$OPENCODE_NATIVE_BIN" …/bin/$OPENCODE_BIN_NAME`，删掉 `opencode1-launcher.sh` 的 install 行。
-6. **改 `.install` 模板**：`packing/pacman/opencode1-compressed.install` 里那句「invoke via the opencode1 launcher only」不再成立，需改写。
-7. **不迁数据**：布局未变，`migrate-to-opencode1.sh` 继续随包提供（hook 继续调 `check`/`isolate`）。
+5. **改打包**：`packing/pacman/PKGBUILD.native`（及 compressed 线）把 `install -D … runtime/opencode` 改为 `install -D -m755 "$OPENCODE_NATIVE_BIN" …/bin/$OPENCODE_BIN_NAME`，删掉 `exelyn1-launcher.sh` 的 install 行。
+6. **改 `.install` 模板**：`packing/pacman/exelyn1-compressed.install` 里那句「invoke via the opencode1 launcher only」不再成立，需改写。
+7. **不迁数据**：布局未变，`migrate-to-exelyn1.sh` 继续随包提供（hook 继续调 `check`/`isolate`）。
 
 ---
 
@@ -343,7 +343,7 @@ $ find $SB/home -mindepth 1 | wc -l
 
 ### 9.2 但这是 parity，不是回归
 
-现役 wrapper（`scripts/opencode1-launcher.sh:17-20`）用的是**同样**的
+现役 wrapper（`scripts/exelyn1-launcher.sh:17-20`）用的是**同样**的
 `${XDG_*:-$HOME/…}` 形式 —— **它也尊重外部预置的 `XDG_*`**。真 wrapper 端到端
 （`$PREFIX` 只读 + 假 HOME + 诱饵）：
 

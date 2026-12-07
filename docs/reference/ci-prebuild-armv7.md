@@ -29,7 +29,7 @@ Artifact contains both files (or their build logs explaining blockers):
 - Inspect:
 - `logs/build-bun-armv7.log`
 - `logs/build-bun-armv7-source.log`
-- `logs/build-opencode-armv7.log`
+- `logs/build-armv7.log`
 - `status/*.json`
 - `status/build-attempt-status.json`
 

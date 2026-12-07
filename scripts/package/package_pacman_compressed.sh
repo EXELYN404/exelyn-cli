@@ -35,7 +35,7 @@ esac
 # Package layout knob (OCOMP_LAYOUT):
 #   launcher   (default) — historical: bin/<family> is the bash launcher
 #               (XDG_*_HOME isolation + optional LD_PRELOAD/BUN_PTY_LIB) and the
-#               v1 family also ships migrate-to-opencode1.sh + a check-gated
+#               v1 family also ships migrate-to-exelyn1.sh + a check-gated
 #               .INSTALL hook.
 #   single-elf — press6 line: the runtime is hermetic (pty inside the bun store
 #               chunk, no external .so), so the wrapper has no job left. Ships
@@ -48,6 +48,7 @@ case "$OCOMP_LAYOUT" in
 	*) echo "Error: OCOMP_LAYOUT must be 'launcher' or 'single-elf' (got: $OCOMP_LAYOUT)" >&2; exit 1 ;;
 esac
 PKG_NAME="${FAMILY}-compressed"
+DISPLAY_PKG="$(pkg_display_name "$PKG_NAME")"
 PACKAGER_NAME="${PACKAGER_NAME:-EXELYN 404 <exelyn404@users.noreply.github.com>}"
 PKGREL="$(pkgrel_default)"
 TRANSPLANT_ROOT="${TRANSPLANT_ROOT:-$ROOT_DIR/artifacts/transplant}"
@@ -142,10 +143,10 @@ else
 fi
 
 # v1 migration helper + hook (v1 family ONLY — v2 output stays byte-identical):
-# the deb side ships migrate-to-opencode1.sh and a postinst migration branch
+# the deb side ships migrate-to-exelyn1.sh and a postinst migration branch
 # (feature-detect first); the pacman side historically shipped neither, which
 # left opencode1-compressed installs without data isolation. The hook lives in
-# opencode1-compressed.install (install= directive — a PKGBUILD post_install
+# exelyn1-compressed.install (install= directive — a PKGBUILD post_install
 # function without install= never ships) and is gated by a BUILD-TIME literal
 # (MIGRATE_HOOK), because .INSTALL executes at install time where build env
 # does not exist.
@@ -154,7 +155,7 @@ fi
 # binary (A2 namespace bake) and there is no shell hook to run the helper from.
 if [[ "$FAMILY" == "opencode1" && "$OCOMP_LAYOUT" != "single-elf" ]]; then
 	MIGRATE_SHIP=1
-	echo "v1 migration helper: shipping (migrate-to-opencode1.sh + check-gated .INSTALL hook)"
+	echo "v1 migration helper: shipping (migrate-to-exelyn1.sh + check-gated .INSTALL hook)"
 elif [[ "$OCOMP_LAYOUT" == "single-elf" ]]; then
 	MIGRATE_SHIP=0
 	echo "single-elf layout: migrate helper + .INSTALL hook NOT shipped (isolation is compiled in)"
@@ -178,22 +179,24 @@ printf "\nPACKAGER=%q\n" "$PACKAGER_NAME" >>"$TMP_MAKEPKG_CONF"
 printf "\nPKGEXT='.pkg.tar.gz'\n" >>"$TMP_MAKEPKG_CONF"
 cp "$ROOT_DIR/packing/pacman/PKGBUILD.compressed" "$TMP_PKGBUILD"
 # pkgname is family-derived for both families (opencode1-compressed by default).
-sed -i "s/^pkgname=.*/pkgname=$PKG_NAME/" "$TMP_PKGBUILD"
+sed -i "s/^pkgname=.*/pkgname=$DISPLAY_PKG/" "$TMP_PKGBUILD"
 if [[ "$FAMILY" == "opencode" ]]; then
 	# v2 compressed family identity: provides/conflicts the v2 virtual name,
 	# occupies bin/opencode + lib/opencode, ships the v2 launcher. These seds
 	# are applied ONLY for the v2 family so the v1 template stays untouched.
-	sed -i "s/^provides=.*/provides=(\"opencode=\$pkgver\")/" "$TMP_PKGBUILD"
-	sed -i "s/^conflicts=.*/conflicts=('opencode' 'opencode-wrapper' 'opencode-wrapper-standalone')/" "$TMP_PKGBUILD"
-	sed -i "s/^replaces=.*/replaces=()/" "$TMP_PKGBUILD"
-	sed -i "s|scripts/opencode1-launcher.sh|scripts/opencode-launcher.sh|" "$TMP_PKGBUILD"
+	sed -i "s/^provides=.*/provides=(\"exelyn=\$pkgver\")/" "$TMP_PKGBUILD"
+	sed -i "s/^conflicts=.*/conflicts=('exelyn' 'exelyn-wrapper' 'exelyn-wrapper-standalone' 'opencode' 'opencode-wrapper' 'opencode-wrapper-standalone')/" "$TMP_PKGBUILD"
+	sed -i "s/^replaces=.*/replaces=('exelyn-compressed' 'opencode-compressed')/" "$TMP_PKGBUILD"
+	sed -i "s|scripts/exelyn1-launcher.sh|scripts/exelyn-launcher.sh|" "$TMP_PKGBUILD"
 	sed -i "s|usr/lib/opencode1|usr/lib/opencode|g" "$TMP_PKGBUILD"
 	sed -i "s|usr/bin/opencode1|usr/bin/opencode|g" "$TMP_PKGBUILD"
+        sed -i "s|ln -sfn opencode1|ln -sfn opencode|" "$TMP_PKGBUILD"
+        sed -i "s|/bin/exelyn1|/bin/exelyn|" "$TMP_PKGBUILD"
 	# single-elf relative symlink target has no usr/ prefix, so the usr/-anchored
 	# sed above misses it (R1 P1-2): v2+single-elf used to bake a dangling link.
 	sed -i "s|lib/opencode1/runtime|lib/opencode/runtime|g" "$TMP_PKGBUILD"
 	sed -i "s/EXELYN AGENT1 compressed/EXELYN AGENT compressed/g" "$TMP_PKGBUILD"
-	sed -i "s/opencode1 --version/opencode --version/g" "$TMP_PKGBUILD"
+	sed -i "s/opencode1 --version/exelyn --version/g" "$TMP_PKGBUILD"
 fi
 sed -i "s/^pkgver=.*/pkgver=$VERSION/" "$TMP_PKGBUILD"
 sed -i "s/^pkgrel=.*/pkgrel=$PKGREL/" "$TMP_PKGBUILD"
@@ -215,13 +218,13 @@ fi
 # post_install echo-only (zero-hook contract).
 #
 # single-elf layout ships NO .INSTALL at all: the hook's only real work is
-# invoking migrate-to-opencode1.sh, and the single-elf package ships neither the
+# invoking migrate-to-exelyn1.sh, and the single-elf package ships neither the
 # helper nor any shell member (the "no .sh in package" guard below asserts it).
 if [[ "$OCOMP_LAYOUT" == "single-elf" ]]; then
 	echo "single-elf layout: install= (.INSTALL) NOT injected"
 else
 	sed -e "s/^MIGRATE_HOOK=.*/MIGRATE_HOOK=${MIGRATE_SHIP:-0}/" \
-		"$ROOT_DIR/packing/pacman/${FAMILY}-compressed.install" >"$TMP_INSTALL"
+		"$ROOT_DIR/packing/pacman/${DISPLAY_PKG}.install" >"$TMP_INSTALL"
 	sed -i "s|^pkgdesc=|install=\".INSTALL.${FAMILY}-compressed.tmp\"\npkgdesc=|" "$TMP_PKGBUILD"
 	grep -qF "install=\".INSTALL.${FAMILY}-compressed.tmp\"" "$TMP_PKGBUILD" || {
 		echo "Error: install= injection failed" >&2
@@ -243,7 +246,7 @@ echo "Compressed pacman package created under: $ROOT_DIR/packing/pacman"
 # convention data/data/com.termux/files/usr/... — relative usr/ members resolve
 # to /usr on a standard termux-pacman machine (RootDir=/) and the transaction
 # fails with "Partition / is mounted read only".
-BUILT_PKG=$(ls "$ROOT_DIR/packing/pacman/"$PKG_NAME-"$VERSION"-"$PKGREL"-*.pkg.* 2>/dev/null || true)
+BUILT_PKG=$(ls "$ROOT_DIR/packing/pacman/"$DISPLAY_PKG-"$VERSION"-"$PKGREL"-*.pkg.* 2>/dev/null || true)
 if [[ -n "$BUILT_PKG" ]]; then
     REL_PAYLOAD=$(bsdtar -tf "$BUILT_PKG" | grep -E '^usr/' | head -1 || true)
     if [[ -n "$REL_PAYLOAD" ]]; then

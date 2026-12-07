@@ -37,7 +37,7 @@
 
 | 文档 | 状态 | 适用版本 | 最后核实 |
 |---|---|---|---|
-| [Dual-track install: `opencode` providers](install/dual-track-install.md) | active | v1 1.18.x–1.19.x / v2 2.0.x–2.1.x | 2026-10-24 |
+| [Dual-track install: `exelyn` providers](install/dual-track-install.md) | active | v1 1.18.x–1.19.x / v2 2.0.x–2.1.x | 2026-10-24 |
 | [v1 → v2 Migration Guide](install/migration-v1-to-v2.md) | active | v1 → v2 | 2026-10-24 |
 
 ### `build`
@@ -55,7 +55,7 @@
 
 | 文档 | 状态 | 适用版本 | 最后核实 |
 |---|---|---|---|
-| [Compressed 线契约（opencode1-compressed / UPX-packed）](packaging/compressed-line.md) | active | v1/v2 | 2026-10-24 |
+| [Compressed 线契约（exelyn1-compressed / UPX-packed）](packaging/compressed-line.md) | active | v1/v2 | 2026-10-24 |
 | [包族单一事实源（package families）](packaging/package-families.md) | active | v1 1.18.x–1.19.x / v2 2.0.x–2.1.x | 2026-10-24 |
 | [20 - Packaging as .deb](packaging/packaging-deb.md) | active | 全代 | 2026-10-24 |
 | [21 - Packaging as pkg.tar.xz (Pacman)](packaging/packaging-pacman.md) | active | 全代 | 2026-10-24 |
@@ -81,7 +81,7 @@
 | [Plugin Packaging Design (Phase C)](reference/plugin-packaging-design.md) | active | 全代 | 2026-10-24 |
 | [Termux skills index (concise)](reference/skills-index.md) | active | 全代 | 2026-10-24 |
 | [Termux 仓库资产更新流程](reference/termux-asset-release-flow.md) | snapshot | 2026-09 快照 | 2026-10-30 |
-| [22 - opencode web 的 Termux sv 服务](reference/termux-services.md) | active | 全代 | 2026-10-24 |
+| [22 - exelyn web 的 Termux sv 服务](reference/termux-services.md) | active | 全代 | 2026-10-24 |
 | [TUI 可达性判定表（rc6-b2-upx-tui 终版）](reference/tui-reachability.md) | active | v1/v2 | 2026-10-24 |
 | [上游 issue 与同步台账](reference/upstream-issues.md) | active | 全代（v1/v2） | 2026-10-24 |
 | [Version probe (device criteria)](reference/version-probe.md) | active | — | 2026-10-30 |
@@ -92,8 +92,8 @@
 |---|---|---|---|
 | [00 - Scope and Target](history/00-scope-and-target.md) | historical | — | 2026-10-24 |
 | [01 - Environment Baseline (Termux)](history/01-env-baseline-termux.md) | historical | — | 2026-10-24 |
-| [11 - EXELYN AGENT Build Plan](history/11-opencode-build-plan.md) | historical | — | 2026-10-24 |
-| [13 - EXELYN AGENT Runtime 构建流程](history/13-opencode-runtime-build.md) | historical | — | 2026-10-24 |
+| [11 - EXELYN AGENT Build Plan](history/11-exelyn-build-plan.md) | historical | — | 2026-10-24 |
+| [13 - EXELYN AGENT Runtime 构建流程](history/13-exelyn-runtime-build.md) | historical | — | 2026-10-24 |
 | [30 - Local Build Matrix & Verification](history/30-ci-local-build-matrix.md) | historical | — | 2026-10-24 |
 | [OCTPlugin Pre-Branch Research README](history/OCTPLUGIN-PREBRANCH-RESEARCH.md) | historical | — | 2026-10-24 |
 | [Arch Reference Mapping](history/arch-reference-mapping.md) | historical | — | 2026-10-24 |
@@ -109,7 +109,7 @@
 | [EXELYN AGENT Termux 性能优化路线图](history/performance-optimization.md) | historical | — | 2026-10-24 |
 | [Push tag × 包名家族：考古表（历史快照）](history/push-tag-archaeology.md) | historical | ≤ Push260906 | 2026-10-24 |
 | [回忆拼图包 — 交接给 v1 压制亲历会话](history/recall-pack.md) | historical | — | 2026-10-24 |
-| [v1(opencode1) 单一 ELF 化 —— 设计与可行性](history/single-elf-v1.md) | 调研 + 原型（**未出包、未装机、未发布**） | — | 2026-10-24 |
+| [v1(exelyn1) 单一 ELF 化 —— 设计与可行性](history/single-elf-v1.md) | 调研 + 原型（**未出包、未装机、未发布**） | — | 2026-10-24 |
 | [TUI 崩溃修复过程与技术总览](history/tui-common-fix.md) | historical | — | 2026-10-24 |
 | [Upstream Notification: Package Rename Transition](history/upstream-notification-package-rename.md) | historical | — | 2026-10-24 |
 | [v2 UPX 压制修复方案 — 四假说与检验序列](history/upx-v2-fix.md) | historical | — | 2026-10-24 |
@@ -118,7 +118,7 @@
 
 | 文档 | 状态 | 适用版本 | 最后核实 |
 |---|---|---|---|
-| [TEMP-opencode-web-termux-so-avalanche](incidents/2026-02-23-opencode-web-termux-so-avalanche.md) | active | — | 2026-10-24 |
+| [TEMP-exelyn-web-termux-so-avalanche](incidents/2026-02-23-exelyn-web-termux-so-avalanche.md) | active | — | 2026-10-24 |
 
 <!-- docs-index:end -->
 

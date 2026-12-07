@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# probe-latest-opencode.sh — detect upstream opencode drift against the local pin table.
+# probe-latest-upstream.sh — detect upstream opencode drift against the local pin table.
 #
 # Why /tags and not /releases: upstream publishes GitHub *Releases* for the v1
 # line only; v2 tags (v2.0.18 … v2.1.x) exist as tags and never as releases.

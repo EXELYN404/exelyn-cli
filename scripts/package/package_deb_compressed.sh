@@ -31,6 +31,8 @@ case "$FAMILY" in
 	*) echo "Error: OCOMP_FAMILY must be 'opencode1' or 'opencode' (got: $FAMILY)" >&2; exit 1 ;;
 esac
 PKG_NAME="${FAMILY}-compressed"
+DISPLAY_PKG="$(pkg_display_name "$PKG_NAME")"
+BIN_NAME="$(pkg_bin_name "$FAMILY")"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 MAINTAINER="${MAINTAINER:-EXELYN 404 <exelyn404@users.noreply.github.com>}"
 TRANSPLANT_ROOT="${TRANSPLANT_ROOT:-$ROOT_DIR/artifacts/transplant}"
@@ -50,18 +52,20 @@ COMPRESSED_BIN="${OPENCODE_COMPRESSED_BIN:-$TRANSPLANT_ROOT/$VERSION/opencode-na
 
 DEB_ROOT="$ROOT_DIR/packing/dpkg-compressed/work"
 OUT_DIR="$ROOT_DIR/packing/dpkg-compressed"
-OUT_FILE="$OUT_DIR/${PKG_NAME}_${VERSION}_${ARCH_DEB}.deb"
+OUT_FILE="$OUT_DIR/${DISPLAY_PKG}_${VERSION}_${ARCH_DEB}.deb"
 
 rm -rf "$DEB_ROOT"
 mkdir -p "$DEB_ROOT/DEBIAN" "$DEB_ROOT$PREFIX/bin" "$OUT_DIR"
 chmod 755 "$DEB_ROOT" "$DEB_ROOT/DEBIAN"
 
-[[ -f "$ROOT_DIR/scripts/${FAMILY}-launcher.sh" ]] || {
-	echo "Error: scripts/${FAMILY}-launcher.sh missing (${FAMILY} launcher source)" >&2; exit 1; }
+LAUNCHER_SRC="$ROOT_DIR/scripts/$(pkg_bin_name "$FAMILY")-launcher.sh"
+[[ -f "$LAUNCHER_SRC" ]] || {
+     echo "Error: $LAUNCHER_SRC missing (${FAMILY} launcher source)" >&2; exit 1; }
 # Layered: UPX runtime under lib/<family>/runtime/ + launcher at bin/<family>
 # (shim stays lib/<family>/ — launcher LD covers both roots)
 install -D -m755 "$COMPRESSED_BIN" "$DEB_ROOT$PREFIX/lib/$FAMILY/runtime/opencode"
-install -D -m755 "$ROOT_DIR/scripts/${FAMILY}-launcher.sh" "$DEB_ROOT$PREFIX/bin/$FAMILY"
+install -D -m755 "$LAUNCHER_SRC" "$DEB_ROOT$PREFIX/bin/$BIN_NAME"
+ln -sfn "$BIN_NAME" "$DEB_ROOT$PREFIX/bin/$FAMILY"
 
 # crhandler shim (REQUIRED, unconditional): the compressed input is always the
 # hardened native runtime whose DT_NEEDED libopencode-crhandler.so resolves via
@@ -111,37 +115,37 @@ fi
 # gets swallowed into the description text (illegal field order).
 if [[ "$FAMILY" == "opencode1" ]]; then
 cat >"$DEB_ROOT/DEBIAN/control" <<EOF
-Package: $PKG_NAME
+Package: $DISPLAY_PKG
 Version: $VERSION${DEB_REV:-}
 Section: utils
 Priority: optional
 Architecture: $ARCH_DEB
 Maintainer: $MAINTAINER
 Depends:
-Provides: opencode1 (= $VERSION)
-Replaces: opencode-compressed (<< 2.0.0)
-Conflicts: opencode1, opencode1-wrapper, opencode1-wrapper-standalone
+Provides: exelyn1 (= $VERSION)
+Replaces: exelyn1-compressed (<< 3.0.0), opencode-compressed (<< 2.0.0)
+Conflicts: exelyn1, exelyn1-wrapper, exelyn1-wrapper-standalone, opencode1, opencode1-wrapper, opencode1-wrapper-standalone
 Description: EXELYN AGENT1 compressed variant (v1 family, UPX-packed bionic runtime)
  v1-family UPX-packed variant of the native bionic ELF. Zero glibc
  dependencies, Android API >= 28, bin-direct (no wrapper). Coexists with
- v2 opencode (mainline) and other opencode1 variants; no Replaces by
+ v2 exelyn (mainline) and other exelyn1 variants; no Replaces by
  design - installing this variant never silently displaces a provider.
 EOF
 else
 cat >"$DEB_ROOT/DEBIAN/control" <<EOF
-Package: $PKG_NAME
+Package: $DISPLAY_PKG
 Version: $VERSION${DEB_REV:-}
 Section: utils
 Priority: optional
 Architecture: $ARCH_DEB
 Maintainer: $MAINTAINER
 Depends:
-Provides: opencode (= $VERSION)
-Conflicts: opencode, opencode-wrapper, opencode-wrapper-standalone
+Provides: exelyn (= $VERSION)
+Conflicts: exelyn, exelyn-wrapper, exelyn-wrapper-standalone, opencode, opencode-wrapper, opencode-wrapper-standalone
 Description: EXELYN AGENT compressed variant (v2 family, UPX-packed bionic runtime)
  v2-family UPX-packed variant of the native bionic ELF. Zero glibc
  dependencies, Android API >= 28, bin-direct (no wrapper). Occupies the
- v2 slot (bin/opencode + lib/opencode, shared plain XDG roots as the same
+ v2 slot (bin/exelyn + lib/opencode, shared plain XDG roots as the same
  generation) and is mutually exclusive with the v2 native mainline; no
  Replaces by design - installing this variant never silently displaces
  a provider's user data.
@@ -156,17 +160,17 @@ cat >"$DEB_ROOT/DEBIAN/postinst" <<'POSTINST'
 set -e
 # v1 compressed (opencode1) install hook — auto-migrate pre-v2-era config once.
 CFG_DIR="$(printf '%s' "${XDG_CONFIG_HOME:-$HOME/.config}/opencode")"
-echo "EXELYN AGENT1 compressed variant installed (UPX-packed v1 bionic runtime; coexists with v2 opencode)"
-echo "Run: opencode1 --version"
-echo "Runtime is UPX-packed: invoke via the opencode1 launcher only (direct runtime exec cannot resolve libs under memfd)."
+echo "EXELYN AGENT1 compressed variant installed (UPX-packed v1 bionic runtime; coexists with v2 exelyn)"
+echo "Run: exelyn1 --version"
+echo "Runtime is UPX-packed: invoke via the exelyn1 launcher only (direct runtime exec cannot resolve libs under memfd)."
 # Feature detection FIRST (v12.2): `check` prints the detected state and
 # exits 0 when every skip condition is met (already isolated / no v1-era
 # data / plugins clean) — only then does isolate run, and unsilenced so the
 # operator sees detected-state and every action taken. No blind migration.
-if [ -e "$CFG_DIR" ] && command -v migrate-to-opencode1.sh >/dev/null 2>&1; then
-  if migrate-to-opencode1.sh check; then
+if [ -e "$CFG_DIR" ] && command -v migrate-to-exelyn1.sh >/dev/null 2>&1; then
+  if migrate-to-exelyn1.sh check; then
     echo "Feature check: nothing to migrate — skipped (already isolated / no v1-era data / plugins clean)."
-  elif migrate-to-opencode1.sh isolate; then
+  elif migrate-to-exelyn1.sh isolate; then
     echo "Migrated: v1 config now under *opencode1 dirs (see detected-state above)."
   else
     echo "Migration not completed (see detected-state above); data left untouched."
@@ -178,8 +182,8 @@ exit 0
 POSTINST
 chmod 755 "$DEB_ROOT/DEBIAN/postinst"
 # v12.0: ship the migration helper the postinst branch calls (compressed is v1-only)
-install -m755 "$ROOT_DIR/scripts/migrate-to-opencode1.sh" "$DEB_ROOT$PREFIX/bin/migrate-to-opencode1.sh"
-echo "Packaged migrate-to-opencode1.sh (v1 migration helper)"
+install -m755 "$ROOT_DIR/scripts/migrate-to-exelyn1.sh" "$DEB_ROOT$PREFIX/bin/migrate-to-exelyn1.sh"
+echo "Packaged migrate-to-exelyn1.sh (v1 migration helper)"
 else
 cat >"$DEB_ROOT/DEBIAN/postinst" <<'POSTINST'
 #!/data/data/com.termux/files/usr/bin/bash
@@ -187,8 +191,8 @@ set -e
 # v2 compressed (opencode-compressed) install hook — same generation as the
 # v2 native mainline: plain XDG roots, no config migration, no re-rooting.
 echo "EXELYN AGENT compressed variant installed (UPX-packed v2 bionic runtime; mutually exclusive with the v2 native mainline)"
-echo "Run: opencode --version"
-echo "Runtime is UPX-packed: invoke via the opencode launcher only (direct runtime exec cannot resolve libs under memfd)."
+echo "Run: exelyn --version"
+echo "Runtime is UPX-packed: invoke via the exelyn launcher only (direct runtime exec cannot resolve libs under memfd)."
 exit 0
 POSTINST
 chmod 755 "$DEB_ROOT/DEBIAN/postinst"
@@ -211,11 +215,11 @@ echo "crhandler guard: OK (shim shipped)"
 # launcher guard (unconditional): the launcher is the ONLY supported entry —
 # the UPX stub maps segments under /memfd:upx where DT_RUNPATH $ORIGIN
 # resolution dies, so a direct runtime exec cannot find libopencode-crhandler.so.
-dpkg-deb -c "$OUT_FILE" | grep -E "bin/${FAMILY}\$" >/dev/null || {
-	echo "FATAL: deb does not ship the bin/$FAMILY launcher (launcher-only contract)" >&2
+dpkg-deb -c "$OUT_FILE" | grep -E "bin/${BIN_NAME}\$" >/dev/null || {
+	echo "FATAL: deb does not ship the bin/$BIN_NAME launcher (launcher-only contract)" >&2
 	exit 1
 }
-echo "launcher guard: OK (bin/$FAMILY shipped)"
+echo "launcher guard: OK (bin/$BIN_NAME shipped)"
 
 # epoll shim guard (conditional, v1 family): asserted only when the shim
 # asset exists at build time (same optional contract the launcher injects by).

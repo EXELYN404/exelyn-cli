@@ -39,9 +39,11 @@ NATIVE_BIN="$TRANSPLANT_ROOT/$VERSION/opencode-native-tui"
 # v1 (1.x) packages are renamed opencode1 (coexist with v2); v2 keeps `opencode`.
 # Single-source dispatch lives in lib.sh:pkg_base_name (docs-reorg-maint E2).
 PKG_NAME="$(pkg_base_name "$VERSION")"
+DISPLAY_PKG="$(pkg_display_name "$PKG_NAME")"
+BIN_NAME="$(pkg_bin_name "$PKG_NAME")"
 case "$VERSION" in
-	1.*) PKG_CONFLICTS="opencode1-wrapper, opencode1-compressed, opencode1-wrapper-standalone"; PKG_REPLACES="opencode (<< 2.0.0)" ;;
-	*)   PKG_CONFLICTS="opencode-wrapper"; PKG_REPLACES="" ;;
+	1.*) PKG_CONFLICTS="exelyn1-wrapper, exelyn1-compressed, exelyn1-wrapper-standalone, opencode1, opencode1-native, opencode1-compressed"; PKG_REPLACES="opencode1 (<< 3.0.0), opencode (<< 2.0.0)" ;;
+	*)   PKG_CONFLICTS="exelyn-wrapper, opencode"; PKG_REPLACES="opencode (<< 3.0.0)" ;;
 esac
 
 # hook_enabled NAME DEFAULT-GLOB — packaging hook registry resolver (Makefile:
@@ -58,15 +60,15 @@ OUT_DIR="${OUT_DIR:-$ROOT_DIR/packing/dpkg-native}"
 REV="${DEB_REV:-${PKGREL:-}}"
 REV_SUFFIX=""
 [[ -n "$REV" && "$REV" != "1" ]] && REV_SUFFIX="-$REV"
-OUT_FILE="$OUT_DIR/${PKG_NAME}_${VERSION}${REV_SUFFIX}_${ARCH_DEB}.deb"
+OUT_FILE="$OUT_DIR/${DISPLAY_PKG}_${VERSION}${REV_SUFFIX}_${ARCH_DEB}.deb"
 
 rm -rf "$DEB_ROOT"
 mkdir -p "$DEB_ROOT/DEBIAN" "$DEB_ROOT$PREFIX/bin" "$OUT_DIR"
 chmod 755 "$DEB_ROOT" "$DEB_ROOT/DEBIAN"
 
-if [[ "$VERSION" == 1.* ]]; then BIN_NAME="opencode1"; LIB_DIR="opencode1"; else BIN_NAME="opencode"; LIB_DIR="opencode"; fi
-[[ -f "$ROOT_DIR/scripts/opencode1-launcher.sh" ]] || {
-	echo "Error: scripts/opencode1-launcher.sh missing (v1 launcher source)" >&2; exit 1; }
+if [[ "$VERSION" == 1.* ]]; then LIB_DIR="opencode1"; else LIB_DIR="opencode"; fi
+[[ -f "$ROOT_DIR/scripts/exelyn1-launcher.sh" ]] || {
+	echo "Error: scripts/exelyn1-launcher.sh missing (v1 launcher source)" >&2; exit 1; }
 if [[ "$VERSION" == 1.* ]]; then
 	# v12.1: v1 layered — bare runtime under lib/opencode1/runtime/ (DT_RUNPATH
 	# $ORIGIN/../lib/opencode resolved via the launcher's LD_LIBRARY_PATH) +
@@ -83,7 +85,7 @@ if [[ "$VERSION" == 1.* ]]; then
 		echo "Error: v1 runtime reply-batch patch failed (anchor drift?) — refusing to package an input-dead TUI" >&2
 		exit 1
 	fi
-	install -D -m755 "$ROOT_DIR/scripts/opencode1-launcher.sh" "$DEB_ROOT$PREFIX/bin/opencode1"
+	install -D -m755 "$ROOT_DIR/scripts/exelyn1-launcher.sh" "$DEB_ROOT$PREFIX/bin/$BIN_NAME"
 	# oldkernel-compat follow-up: ship the `.grafted` B 档 marker next to the
 	# runtime when the T6 graft build produced one beside the native binary.
 	# The launcher's graft probe reads it to skip the A 档 downgrade on old
@@ -105,11 +107,20 @@ if [[ "$VERSION" == 1.* ]]; then
 else
 	install -m755 "$NATIVE_BIN" "$DEB_ROOT$PREFIX/bin/$BIN_NAME"
 fi
-# v12.0: the postinst migration branch needs migrate-to-opencode1.sh on the
+# Legacy command compatibility: the branded launcher is the entry point, and
+# the historical name stays as a symlink so old scripts and muscle memory keep
+# working. The runtime binary itself is still `opencode`.
+if [[ "$VERSION" == 1.* ]]; then
+        ln -sfn "$BIN_NAME" "$DEB_ROOT$PREFIX/bin/opencode1"
+else
+        ln -sfn "$BIN_NAME" "$DEB_ROOT$PREFIX/bin/opencode"
+fi
+
+# v12.0: the postinst migration branch needs migrate-to-exelyn1.sh on the
 # user's PATH — ship it alongside (v1 packages only; v2 branch never calls it).
 if [[ "$VERSION" == 1.* ]]; then
-	install -m755 "$ROOT_DIR/scripts/migrate-to-opencode1.sh" "$DEB_ROOT$PREFIX/bin/migrate-to-opencode1.sh"
-	echo "Packaged migrate-to-opencode1.sh (v1 migration helper)"
+	install -m755 "$ROOT_DIR/scripts/migrate-to-exelyn1.sh" "$DEB_ROOT$PREFIX/bin/migrate-to-exelyn1.sh"
+	echo "Packaged migrate-to-exelyn1.sh (v1 migration helper)"
 fi
 
 # W11: ship the self-activating seccomp shim when the binary references it
@@ -144,7 +155,7 @@ else
 fi
 
 cat >"$DEB_ROOT/DEBIAN/control" <<EOF
-Package: $PKG_NAME
+Package: $DISPLAY_PKG
 Version: $VERSION${REV:+-$REV}
 Architecture: $ARCH_DEB
 Maintainer: $MAINTAINER
@@ -152,7 +163,7 @@ Section: utils
 Priority: optional
 Depends:
 Conflicts: $PKG_CONFLICTS
-Replaces: opencode1-wrapper-standalone${PKG_REPLACES:+, $PKG_REPLACES}
+Replaces: exelyn1-wrapper-standalone${PKG_REPLACES:+, $PKG_REPLACES}
 Description: EXELYN AGENT native bionic mainline (stable since 27/28). Full TUI via bionic libopentui.so (W10a deep smoke 5/5). Zero glibc dependencies.
 EOF
 
@@ -172,8 +183,8 @@ if hook_enabled stale-serve-kill "2.0.[0-3]"; then
 # other generation's runtime path differs and is never matched.
 P="$(printf '%s' "${DPKG_MAINTSCRIPT_PACKAGE:-}")"
 case "$P" in
-  opencode)  SRV="$PREFIX/bin/opencode" ;;
-  opencode1) SRV="$PREFIX/lib/opencode1/runtime/opencode" ;;
+  exelyn)  SRV="$PREFIX/bin/exelyn" ;;
+  exelyn1) SRV="$PREFIX/lib/opencode1/runtime/opencode" ;;
   *)         SRV="" ;;
 esac
 if [ -n "$SRV" ] && pgrep -f "^$SRV( |$)" >/dev/null 2>&1; then
@@ -203,21 +214,21 @@ if [ -f "$STALE" ] && command -v file >/dev/null 2>&1; then
   fi
 fi
 
-# v1 (opencode1) or v2 (opencode) install hook.
+# v1 (exelyn1) or v2 (exelyn) install hook.
 # v1: auto-migrate any pre-v2-era config under ~/.config/opencode (etc.) into
 #     the opencode1-isolated dirs, exactly once, never clobbering existing
-#     opencode1 data. Requires scripts/migrate-to-opencode1.sh to be on PATH.
+#     opencode1 data. Requires scripts/migrate-to-exelyn1.sh to be on PATH.
 CFG_DIR="$(printf '%s' "${XDG_CONFIG_HOME:-$HOME/.config}/opencode")"
 case "${PKG_NAME:-$DPKG_MAINTSCRIPT_PACKAGE}" in
-  opencode1)
-    echo "EXELYN AGENT1 (v1 family) installed — coexists with v2 opencode."
+  exelyn1)
+    echo "EXELYN AGENT1 (v1 family) installed — coexists with v2 exelyn."
     # Feature detection FIRST (v12.2): `check` prints the detected state and
     # exits 0 when every skip condition is met — only then does isolate run,
     # and unsilenced so the operator sees detected-state and every action.
-    if { [ -e "$CFG_DIR" ] || [ -d "${CFG_DIR}1" ]; } && command -v migrate-to-opencode1.sh >/dev/null 2>&1; then
-      if migrate-to-opencode1.sh check; then
+    if { [ -e "$CFG_DIR" ] || [ -d "${CFG_DIR}1" ]; } && command -v migrate-to-exelyn1.sh >/dev/null 2>&1; then
+      if migrate-to-exelyn1.sh check; then
         echo "Feature check: nothing to migrate — skipped (already isolated / no v1-era data / plugins clean)."
-      elif migrate-to-opencode1.sh isolate; then
+      elif migrate-to-exelyn1.sh isolate; then
         echo "Migrated: v1 config now under opencode1/opencode (nested), plugins auto-patched (see detected-state above)."
       else
         echo "Migration not completed (see detected-state above); data left untouched."
@@ -225,19 +236,19 @@ case "${PKG_NAME:-$DPKG_MAINTSCRIPT_PACKAGE}" in
         # still live at the plain roots, surface the explicit recovery path.
         if { [ -f "${HOME}/.local/share/opencode/opencode.db" ] || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/opencode" ]; } \
            && [ ! -e "${HOME}/.local/share/opencode1/opencode/opencode.db" ] \
-           && command -v migrate-to-opencode1.sh >/dev/null 2>&1; then
+           && command -v migrate-to-exelyn1.sh >/dev/null 2>&1; then
           echo "NOTE: v1-era data still at the plain opencode/ roots and the opencode1"
           echo "      nested roots are empty. If those plain dirs hold v1 leftovers you"
-          echo "      want opencode1 to see, run:  migrate-to-opencode1.sh isolate --take-plain"
-          echo "      (skipped automatically because a v2 opencode package is installed)."
+          echo "      want opencode1 to see, run:  migrate-to-exelyn1.sh isolate --take-plain"
+          echo "      (skipped automatically because a v2 exelyn package is installed)."
         fi
       fi
     else
       echo "No legacy v1 config found (or already isolated); nothing to migrate."
     fi
     ;;
-  opencode)
-    echo "EXELYN AGENT v2 (mainline) installed — coexists with v1 opencode1."
+  exelyn)
+    echo "EXELYN AGENT v2 (mainline) installed — coexists with v1 exelyn1."
     ;;
 esac
 exit 0

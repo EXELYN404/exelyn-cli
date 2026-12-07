@@ -3,18 +3,18 @@
 
 > 状态：active ｜ 适用版本：v1 → v2
 
-> opencode 2.0.0 是全线替换版本（GA mainline）。v1.18.x 留档可降级。
+> exelyn 2.0.0 是全线替换版本（GA mainline）。v1.18.x 留档可降级。
 
 ## 版本对比
 
 | | v1（1.18.x，现 1.19.x） | v2（2.0.x，现 2.1.x） |
 |---|---|---|
-| 上游 | opencode 1.18.x | opencode 2.0.x（Effect HttpApi 后端重写） |
+| 上游 | exelyn 1.18.x | exelyn 2.0.x（Effect HttpApi 后端重写） |
 | 构建线 | A 线（transplant 复活 glibc→bionic） | B 线（android bun 源码编译，零 glibc） |
 | 插件 | V1 插件格式 | **V2 插件不兼容 V1**（需移植 entrypoints/hooks/tools/events） |
 | 服务端 API | V1 | 重写（@opencode/client） |
 | Config | V1 格式仍可读（内存翻译，不重写源文件） | autoshare→share policy |
-| 包名 | `opencode`（native）/ `opencode-wrapper`（glibc） | `opencode`（native B 线）/ `opencode-wrapper`（glibc 包装） |
+| 包名 | `exelyn`（native）/ `exelyn-wrapper`（glibc） | `exelyn`（native B 线）/ `exelyn-wrapper`（glibc 包装） |
 | TUI | ✅ 正常 | ✅ 正常（B 线构建） |
 | serve | ✅ | ✅ |
 | run | ✅ | ✅ |
@@ -25,32 +25,32 @@
 
 ```bash
 # Termux apt
-pkg update && pkg upgrade opencode
+pkg update && pkg upgrade exelyn
 
 # Termux pacman
-pacman -Syu opencode
+pacman -Syu exelyn
 ```
 
-安装 v2 会自动替换 v1（同名包 `opencode`）。
+安装 v2 会自动替换 v1（同名包 `exelyn`）。
 
 ### 手动升级
 
 ```bash
 # 下载 v2 native 包
-curl -LO https://github.com/EXELYN404/exelyn-agent/releases/download/Push260921/opencode_2.0.0_aarch64.deb
+curl -LO https://github.com/EXELYN404/exelyn-agent/releases/download/Push260921/exelyn_2.0.0_aarch64.deb
 
 # 安装（会自动替换 v1）
-dpkg -i opencode_2.0.0_aarch64.deb
+dpkg -i exelyn_2.0.0_aarch64.deb
 ```
 
 ### 回退到 v1
 
 ```bash
 # 下载 v1 native 包
-curl -LO https://github.com/EXELYN404/exelyn-agent/releases/download/Push260912/opencode_1.18.31_aarch64.deb
+curl -LO https://github.com/EXELYN404/exelyn-agent/releases/download/Push260912/exelyn_1.18.31_aarch64.deb
 
 # 强制安装（覆盖 v2）
-dpkg -i --force-all opencode_1.18.31_aarch64.deb
+dpkg -i --force-all exelyn_1.18.31_aarch64.deb
 ```
 
 ## 关键变化
@@ -61,7 +61,7 @@ V2 插件与 V1 插件**不兼容**。如果你有自定义插件：
 
 1. 插件入口点（entrypoints/hooks/tools/events）需移植到 V2 格式
 2. 配置从 `opencode.json` 移到 `opencode.jsonc`
-3. 使用 `opencode plugin add/list/check/update/remove` 管理插件
+3. 使用 `exelyn plugin add/list/check/update/remove` 管理插件
 
 详见上游文档：https://opencode.ai/v2/docs/migrate-v1
 
@@ -71,7 +71,7 @@ V1 的 `opencode.json` 配置在 V2 中仍可读取，但会被内存翻译为 V
 
 ### 包名不变
 
-v2 继承 v1 的包名 `opencode`，无需改名。v1 自 1.18.32 起改按 `opencode1*` 发布（现到 1.19.x），与 v2 并存。
+v2 继承 v1 的包名 `exelyn`，无需改名。v1 自 1.18.32 起改按 `exelyn1*` 发布（现到 1.19.x），与 v2 并存。
 
 ## 构建线说明
 
@@ -97,19 +97,19 @@ v2 继承 v1 的包名 `opencode`，无需改名。v1 自 1.18.32 起改按 `ope
 ## 互斥关系
 
 ```
-opencode (v2 native B线) ←→ opencode-wrapper (glibc)
+exelyn (v2 native B线) ←→ exelyn-wrapper (glibc)
          ↕                        ↕
     不可并存                  不可并存
 ```
 
-- `opencode` 与 `opencode-wrapper` 互斥（同名冲突）
+- `exelyn` 与 `exelyn-wrapper` 互斥（同名冲突）
 - v1 封版后不再更新（v1.18.31 = 最终版）
-- 如果后续 v1 需维护，包名改为 `opencode1*`
+- 如果后续 v1 需维护，包名改为 `exelyn1*`
 
 ## 技术细节
 
 详见：
 - `transplant.md` — A 线移植管线
 - `dual-track-install.md` — 双轨安装说明
-- `13-opencode-runtime-build.md` — 运行时构建路径
+- `13-exelyn-runtime-build.md` — 运行时构建路径
 - `20-packaging-deb.md` / `21-packaging-pkg-tar-xz.md` — 打包布局

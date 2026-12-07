@@ -1,13 +1,13 @@
-pkgname=opencode1-wrapper
+pkgname=exelyn1-wrapper
 pkgver=1.2.10
 pkgrel=1
-pkgdesc='EXELYN AGENT for Termux from local staged prefix (v1 wrapper appendix; renamed opencode1-wrapper)'
+pkgdesc='EXELYN AGENT for Termux from local staged prefix (v1 wrapper appendix; exelyn1-wrapper)'
 arch=('aarch64')
 url='https://github.com/anomalyco/opencode'
 license=('MIT')
 options=('!strip' '!debug' '!emptydirs')
-replaces=('opencode1-glibc' 'opencode-wrapper<2.0.0' 'opencode-glibc')
-conflicts=('opencode<2.0.0' 'opencode1-compressed' 'opencode1-wrapper-standalone' 'opencode1-native')
+replaces=('exelyn1-glibc' 'opencode1-glibc' 'exelyn-wrapper<3.0.0' 'opencode-wrapper<2.0.0' 'opencode-glibc')
+conflicts=('exelyn<3.0.0' 'opencode<2.0.0' 'exelyn1-compressed' 'exelyn1-wrapper-standalone' 'exelyn1-native' 'opencode1-compressed' 'opencode1-wrapper-standalone' 'opencode1-native')
 
 makedepends=()
 source=()
@@ -26,8 +26,8 @@ prepare() {
     error "missing runtime at ${_staged_prefix}/lib/opencode/runtime/opencode"
     return 1
   }
-  [[ -x "${_staged_prefix}/bin/opencode" ]] || {
-    error "missing launcher at ${_staged_prefix}/bin/opencode"
+  [[ -x "${_staged_prefix}/bin/exelyn" ]] || {
+    error "missing launcher at ${_staged_prefix}/bin/exelyn"
     return 1
   }
 }
@@ -40,5 +40,6 @@ package() {
   # v12.1 layered: wrapper runtime keeps lib/opencode/runtime/ + XDG-isolating launcher
   mkdir -p "$pkgdir/data/data/com.termux/files/usr/bin" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime"
   install -D -m755 "${_staged_prefix}/lib/opencode/runtime/opencode" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime/opencode"
-  install -D -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/opencode1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
+  install -D -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/exelyn1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/exelyn1"
+  ln -sfn exelyn1 "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
 }

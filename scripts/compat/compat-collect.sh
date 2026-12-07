@@ -2,8 +2,8 @@
 # compat-collect.sh — oldkernel-compat T5: crash records -> ledger-entry drafts.
 #
 # Scans ~/.local/share/opencode*/compat-crashes/*.log (field records written by
-# the launcher crash trap, see scripts/opencode1-launcher.sh and
-# scripts/opencode-launcher.sh) and emits one .omo/compat-ledger.jsonl-schema
+# the launcher crash trap, see scripts/exelyn1-launcher.sh and
+# scripts/exelyn-launcher.sh) and emits one .omo/compat-ledger.jsonl-schema
 # draft per record as a single jsonl line on stdout (pipeable through jq).
 #
 # Unknown schema fields stay null — observed facts only, nothing is guessed;

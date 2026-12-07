@@ -8,25 +8,25 @@
 
 | 包名 | 代 | 运行时 | 包体（aarch64） | TUI | 定位 |
 |---|---|---|---|---|---|
-| `opencode` | v2 | native bionic（B 线编译） | ~66 MB deb | 完整 | **主线，推荐** |
-| `opencode-wrapper` | v2 | bun-termux-loader（glibc 载荷） | ~82 MB deb（实测） | 完整 | v2 wrapper 附录 |
-| `opencode-compressed` | v2 | native bionic（UPX） | 视压制比 | 完整 | v2 压缩变体（过渡） |
-| `opencode1` | v1 | native bionic（A 线 transplant） | ~40 MB deb | 完整 | v1 主线 |
-| `opencode1-wrapper` | v1 | glibc 载荷 | ~40 MB deb | 完整 | v1 wrapper 附录 |
-| `opencode1-compressed` | v1 | native bionic（UPX） | ~56 MB（`.pkg.tar.gz`） | 完整 | v1 压缩变体 |
-| `opencode-wrapper-standalone` | v1 | — | — | — | **已弃用**（回滚专用，不再发布新版） |
+| `exelyn` | v2 | native bionic（B 线编译） | ~66 MB deb | 完整 | **主线，推荐** |
+| `exelyn-wrapper` | v2 | bun-termux-loader（glibc 载荷） | ~82 MB deb（实测） | 完整 | v2 wrapper 附录 |
+| `exelyn-compressed` | v2 | native bionic（UPX） | 视压制比 | 完整 | v2 压缩变体（过渡） |
+| `exelyn1` | v1 | native bionic（A 线 transplant） | ~40 MB deb | 完整 | v1 主线 |
+| `exelyn1-wrapper` | v1 | glibc 载荷 | ~40 MB deb | 完整 | v1 wrapper 附录 |
+| `exelyn1-compressed` | v1 | native bionic（UPX） | ~56 MB（`.pkg.tar.gz`） | 完整 | v1 压缩变体 |
+| `exelyn-wrapper-standalone` | v1 | — | — | — | **已弃用**（回滚专用，不再发布新版） |
 
 > 体积口径：表中是**包体**；装机后（解包）尺寸另计，不要混用。历史文档里的 ~180/210MB 是装机口径。
 
 ## 共存与互斥
 
 - **同一代内三选一**：native / wrapper / compressed 互斥；换族请先卸载旧族（deb 的 `Conflicts` 已声明）。
-- **v1 与 v2 可共存**：`opencode` 与 `opencode1` 包名不同，可同时安装。
-- **命名红线**：native 包的包名永远是 `opencode`（v2）/ `opencode1`（v1），**不加 `-native` 后缀**；历史上出现过的 `opencode-native` 命名已废弃。
+- **v1 与 v2 可共存**：`exelyn` 与 `exelyn1` 包名不同，可同时安装。
+- **命名红线**：native 包的包名永远是 `exelyn`（v2）/ `exelyn1`（v1），**不加 `-native` 后缀**；历史上出现过的 `opencode-native` 命名已废弃。
 
 ## 分界与考古
 
-- `Push260828` 起，`opencode` 包名 = native bionic 主线；此前 tag 的 `opencode` = glibc 包装线（现 `opencode-wrapper`）。
+- `Push260828` 起，`exelyn` 包名 = native bionic 主线；此前 tag 的 `exelyn` = glibc 包装线（现 `exelyn-wrapper`）。
 - 逐 tag 的家族归属与判定信号已迁至 `../history/push-tag-archaeology.md`（历史快照，勿用于安装决策）。
 
 ## 相关

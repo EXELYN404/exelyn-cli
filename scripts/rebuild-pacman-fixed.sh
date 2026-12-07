@@ -8,7 +8,7 @@ set -euo pipefail
 #
 # NOTE: Termux makepkg creates empty data/data/com.termux/files/ directory stubs
 # (terdir) inside every package. These are harmless. Verification checks that
-# usr/bin/opencode exists and no actual PAYLOAD files (bin/lib) exist under data/.
+# usr/bin/exelyn exists and no actual PAYLOAD files (bin/lib) exist under data/.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGER_NAME="${PACKAGER_NAME:-EXELYN 404 <exelyn404@users.noreply.github.com>}"
@@ -34,7 +34,7 @@ run_makepkg() {
     (cd "$bld" && env "$@" makepkg --config "$TMP_MAKEPKG_CONF" -f --noconfirm 2>&1)
 }
 
-# Helper: verify package has usr/bin/opencode (and no data/ payload files)
+# Helper: verify package has usr/bin/exelyn (and no data/ payload files)
 verify_pkg() {
     local pkg="$1" expected_name="$2"
     if [[ ! -f "$pkg" ]]; then echo "NO_OUTPUT"; return 1; fi
@@ -54,23 +54,23 @@ log "=== PHASE: NATIVE REBUILD ($(date)) ==="
 NATIVE_TEMPLATE="$ROOT_DIR/packing/pacman/PKGBUILD.native"
 
 for V in "${VERSIONS[@]}"; do
-    DEB="$ROOT_DIR/packing/dpkg-native/opencode_${V}_aarch64.deb"
+    DEB="$ROOT_DIR/packing/dpkg-native/exelyn_${V}_aarch64.deb"
     STAGE="$WORKDIR/n-$V"
     [[ ! -f "$DEB" ]] && { log "N${V}-SKIP deb not found"; continue; }
     log -n "N${V} extract... "
     rm -rf "$STAGE"; mkdir -p "$STAGE"
     dpkg-deb -x "$DEB" "$STAGE" 2>/dev/null
     PAYLOAD="$STAGE/data/data/com.termux/files/usr"
-    [[ ! -f "$PAYLOAD/bin/opencode" ]] && { log "FAIL missing bin/opencode"; ((N_FAIL++)) || true; continue; }
+    [[ ! -f "$PAYLOAD/bin/exelyn" ]] && { log "FAIL missing bin/exelyn"; ((N_FAIL++)) || true; continue; }
     ARTIFACT_DIR="$STAGE/artifact"; mkdir -p "$ARTIFACT_DIR"
-    cp "$PAYLOAD/bin/opencode" "$ARTIFACT_DIR/opencode-native-revived"; chmod 755 "$ARTIFACT_DIR/opencode-native-revived"
+    cp "$PAYLOAD/bin/exelyn" "$ARTIFACT_DIR/opencode-native-revived"; chmod 755 "$ARTIFACT_DIR/opencode-native-revived"
     [[ -f "$PAYLOAD/lib/opencode/libopencode-crhandler.so" ]] && { cp "$PAYLOAD/lib/opencode/libopencode-crhandler.so" "$ARTIFACT_DIR/"; log -n "crhandler ok... "; }
 
     BLD="$WORKDIR/bld-n-$V"
     if run_makepkg "$BLD" "$NATIVE_TEMPLATE" "$V" \
        "OPENCODE_NATIVE_BIN=$ARTIFACT_DIR/opencode-native-revived" "REPO_ROOT=$ROOT_DIR" >/dev/null 2>&1; then
-        OUTPKG=$(ls "$BLD/opencode-${V}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
-        RESULT=$(verify_pkg "$OUTPKG" "opencode" 2>/dev/null || true)
+        OUTPKG=$(ls "$BLD/exelyn-${V}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
+        RESULT=$(verify_pkg "$OUTPKG" "exelyn" 2>/dev/null || true)
         if [[ "$RESULT" == "OK" ]]; then
             mv "$OUTPKG" "$ROOT_DIR/packing/pacman/"
             log "N${V}-OK"
@@ -90,7 +90,7 @@ log "=== PHASE: GLIBC REBUILD ($(date)) ==="
 GLIBC_TEMPLATE="$ROOT_DIR/packing/pacman/PKGBUILD"
 
 for V in "${VERSIONS[@]}"; do
-    DEB="$ROOT_DIR/packing/dpkg/opencode-wrapper_${V}_aarch64.deb"
+    DEB="$ROOT_DIR/packing/dpkg/exelyn-wrapper_${V}_aarch64.deb"
     STAGE="$WORKDIR/g-$V"
     [[ ! -f "$DEB" ]] && { log "G${V}-SKIP deb not found"; continue; }
     log -n "G${V} extract... "
@@ -98,14 +98,14 @@ for V in "${VERSIONS[@]}"; do
     dpkg-deb -x "$DEB" "$STAGE" 2>/dev/null
     PAYLOAD="$STAGE/data/data/com.termux/files/usr"
     STAGED_PREFIX="$STAGE/staged"
-    [[ ! -f "$PAYLOAD/bin/opencode" ]] && { log "FAIL missing bin/opencode"; ((G_FAIL++)) || true; continue; }
+    [[ ! -f "$PAYLOAD/bin/exelyn" ]] && { log "FAIL missing bin/exelyn"; ((G_FAIL++)) || true; continue; }
     mkdir -p "$STAGED_PREFIX"; cp -a "$PAYLOAD/." "$STAGED_PREFIX/"
 
     BLD="$WORKDIR/bld-g-$V"
     if run_makepkg "$BLD" "$GLIBC_TEMPLATE" "$V" \
        "STAGED_PREFIX=$STAGED_PREFIX" "REPO_ROOT=$ROOT_DIR" >/dev/null 2>&1; then
-        OUTPKG=$(ls "$BLD/opencode-wrapper-${V}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
-        RESULT=$(verify_pkg "$OUTPKG" "opencode" 2>/dev/null || true)
+        OUTPKG=$(ls "$BLD/exelyn-wrapper-${V}-${PKGREL}-aarch64.pkg.tar.xz" 2>/dev/null || true)
+        RESULT=$(verify_pkg "$OUTPKG" "exelyn" 2>/dev/null || true)
         if [[ "$RESULT" == "OK" ]]; then
             mv "$OUTPKG" "$ROOT_DIR/packing/pacman/"
             log "G${V}-OK"

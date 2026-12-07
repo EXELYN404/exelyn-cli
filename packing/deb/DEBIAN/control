@@ -1,10 +1,10 @@
-Package: opencode-wrapper
+Package: exelyn-wrapper
 Version: ${OPENCODE_VERSION}
 Architecture: ${ARCHITECTURE}
 Maintainer: EXELYN 404 <exelyn404@users.noreply.github.com>
 Section: utils
 Priority: optional
-Replaces: opencode-glibc
-Breaks: opencode-glibc (<< ${OPENCODE_VERSION})
-Conflicts: opencode, opencode-native, opencode-compressed
-Description: Open source coding agent for Termux with TTY+lock cleanup
+Replaces: exelyn-glibc, opencode-glibc
+Breaks: exelyn-glibc (<< ${OPENCODE_VERSION}), opencode-glibc (<< ${OPENCODE_VERSION})
+Conflicts: exelyn, exelyn-native, exelyn-compressed, opencode, opencode-native, opencode-compressed
+Description: EXELYN AGENT coding agent for Termux with TTY+lock cleanup

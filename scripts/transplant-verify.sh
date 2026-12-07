@@ -58,7 +58,7 @@ ITEMS="$WORK/items.tsv"
 : >"$ITEMS"
 FAILED=0
 
-# ── 测量原语 (参照 scripts/bench/bench-opencode.sh) ────────────────────────
+# ── 测量原语 (参照 scripts/bench/bench-exelyn.sh) ────────────────────────
 time_ms() {  # $1=cmd... 输出毫秒整数到 stdout
   local t
   t=$( { TIMEFORMAT='%R'; time "$@" >/dev/null 2>&1; } 2>&1 )

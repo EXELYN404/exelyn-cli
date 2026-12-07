@@ -23,7 +23,7 @@
   `process.execPath` 变成 ld.so，TUI 子进程 re-exec 失败。
 - 处理：只设 INTERP 指向目标 loader，库路径由启动器通过 `LD_LIBRARY_PATH` 提供；
   启动前 `unset LD_PRELOAD`（termux-exec 会把 glibc 的 `libc.so` 文本链接脚本当共享库加载）。
-- 验证：`patchelf --print-interpreter <binary>` 应等于目标 loader；`opencode --version` 能返回。
+- 验证：`patchelf --print-interpreter <binary>` 应等于目标 loader；`exelyn --version` 能返回。
 
 ## 判定 2：getifaddrs shim 必须返回 lo 的 v4 + v6
 

@@ -13,7 +13,7 @@
 
 ## Phase B (local Termux final package – wrapper appendix line)
 
-> Status: **wrapper appendix** (`opencode-wrapper`) local build path. The native mainline (`opencode` 2.x) is built via `make family-v2-native` or `make transplant` (see `docs/transplant.md`); this section keeps the legacy wrapper workflow for the appendix family.
+> Status: **wrapper appendix** (`exelyn-wrapper`) local build path. The native mainline (`exelyn` 2.x) is built via `make family-v2-native` or `make transplant` (see `docs/transplant.md`); this section keeps the legacy wrapper workflow for the appendix family.
 
 1. Prepare runtime: `tools/produce-local.sh <version>`
    - If npm has no requested version, script falls back to GitHub release binary download for that version.
@@ -41,7 +41,7 @@
 11. Environment/plugin read-only self-check:
    - `make selfcheck`
 12. Hook/skill verification in matrix run:
-   - matrix run should emit hook log under `$PREFIX/var/log/opencode-hooks.log`
+   - matrix run should emit hook log under `$PREFIX/var/log/exelyn-hooks.log`
    - verify system skill manifests are visible in selfcheck output
 
 ## Phase C (plugin lifecycle)
@@ -55,14 +55,14 @@
 
 ## Machine2 first-time prep (wrapper appendix only)
 
-The native mainline (`opencode` 2.x) is **zero-glibc** — it needs none of the packages below. They apply only to the `opencode-wrapper` appendix line (glibc loader):
+The native mainline (`exelyn` 2.x) is **zero-glibc** — it needs none of the packages below. They apply only to the `exelyn-wrapper` appendix line (glibc loader):
 
 1. `apt install -y glibc-repo`
 2. `apt update`
 3. `apt install -y glibc openssl-glibc`
 4. (Optional fallback) `apt install -y glibc-runner`
 
-Then run package install and behavior verification (`opencode --version`, `opencode --help`, `opencode web`).
+Then run package install and behavior verification (`exelyn --version`, `exelyn --help`, `exelyn web`).
 
 ## Pacman-primary machine prep (wrapper appendix only)
 

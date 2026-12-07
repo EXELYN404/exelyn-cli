@@ -1,11 +1,11 @@
 # PKGBUILD for EXELYN AGENT Compressed (UPX-packed native variant) on Termux
 # Built via scripts/package/package_pacman_compressed.sh (pkgver/pkgrel rewritten there).
-# D1 ruling: mutually exclusive with opencode (native mainline) and
-# opencode-wrapper (glibc appendix). Provides the versioned virtual name
-# opencode=<pkgver>. No replaces=(): the compressed variant is an
+# D1 ruling: mutually exclusive with exelyn (native mainline) and
+# exelyn-wrapper (glibc appendix). Provides the versioned virtual name
+# exelyn=<pkgver>. No replaces=(): the compressed variant is an
 # alternative, not an upgrade - it must never silently displace an
 # installed provider or wipe its user data.
-pkgname=opencode1-compressed
+pkgname=exelyn1-compressed
 pkgver=0.0.0
 pkgrel=1
 # Install script is injected by package_pacman_compressed.sh (install= sed):
@@ -16,7 +16,7 @@ pkgrel=1
 MIGRATE_HOOK=0
 # Package LAYOUT, rewritten per build by package_pacman_compressed.sh from its
 # OCOMP_LAYOUT knob:
-#   launcher   (default, historical) — bin/opencode1 is scripts/opencode1-launcher.sh,
+#   launcher   (default, historical) — bin/opencode1 is scripts/exelyn1-launcher.sh,
 #               a bash wrapper that exports the XDG_*_HOME isolation prefix and
 #               optionally LD_PRELOAD/BUN_PTY_LIB before exec'ing the runtime.
 #   single-elf (press6 line) — bin/opencode1 is a SYMLINK straight to
@@ -42,9 +42,9 @@ license=('MIT')
 options=('!strip' '!debug' '!emptydirs')
 
 depends=()
-provides=("opencode1=$pkgver")
-conflicts=('opencode1' 'opencode1-wrapper')
-replaces=('opencode-compressed' 'opencode-wrapper-standalone')
+provides=("exelyn1=$pkgver")
+conflicts=('exelyn1' 'exelyn1-wrapper' 'opencode1' 'opencode1-wrapper')
+replaces=('exelyn1-compressed' 'opencode-compressed' 'exelyn-wrapper-standalone' 'opencode-wrapper-standalone')
 
 source=()
 sha256sums=()
@@ -74,7 +74,7 @@ package() {
         ln -s ../lib/opencode1/runtime/opencode "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
         msg "single-elf layout: bin/opencode1 -> ../lib/opencode1/runtime/opencode (no launcher, no migrate helper)"
     else
-        install -D -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/opencode1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
+        install -D -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/exelyn1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"
     fi
     # crhandler shim: REQUIRED whenever SHIP_CR_HANDLER=1 (the DT_NEEDED string
     # is hidden inside the UPX-compressed payload, so the shim ships
@@ -113,14 +113,18 @@ package() {
         fi
     fi
     # v1 migration helper (v1 family only, baked at build time via the
-    # .INSTALL MIGRATE_HOOK literal — see opencode1-compressed.install and
+    # .INSTALL MIGRATE_HOOK literal — see exelyn1-compressed.install and
     # the packaging script's install= injection): the .INSTALL post_install
     # hook calls it — feature detection first, never a blind migration.
     if [[ "$MIGRATE_HOOK" == "1" ]]; then
-        install -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/migrate-to-opencode1.sh" \
-            "$pkgdir/data/data/com.termux/files/usr/bin/migrate-to-opencode1.sh"
-        msg "v1 migration helper installed (migrate-to-opencode1.sh)"
+        install -m755 "${REPO_ROOT:?REPO_ROOT must point at the repo root}/scripts/migrate-to-exelyn1.sh" \
+            "$pkgdir/data/data/com.termux/files/usr/bin/migrate-to-exelyn1.sh"
+        msg "v1 migration helper installed (migrate-to-exelyn1.sh)"
     fi
+
+    # Branded command alias: the legacy engine name stays the launcher entry,
+    # exelyn1 is the name users type.
+    ln -sfn opencode1 "$pkgdir/data/data/com.termux/files/usr/bin/exelyn1"
 }
 
 post_upgrade() {

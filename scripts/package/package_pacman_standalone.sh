@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# scripts/package/package_pacman_standalone.sh — build the opencode-wrapper-standalone pacman package
+# scripts/package/package_pacman_standalone.sh — build the exelyn-wrapper-standalone pacman package
 # Pure-addition standalone package: frozen single version for rollback only.
-# Coexists with `opencode` (native) and `opencode-wrapper` (no Conflicts on the
+# Coexists with `exelyn` (native) and `exelyn-wrapper` (no Conflicts on the
 # literal name `opencode`). Uses PKGBUILD.standalone.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -16,7 +16,7 @@ PKGREL="$(pkgrel_default)"
 	echo "Error: missing EXELYN AGENT standalone runtime" >&2
 	exit 1
 }
-[[ -x "$STAGED_PREFIX/bin/opencode-wrapper" ]] || {
+[[ -x "$STAGED_PREFIX/bin/exelyn-wrapper" ]] || {
 	echo "Error: missing standalone staged launcher" >&2
 	exit 1
 }
@@ -74,8 +74,8 @@ if [[ -n "$BUILT_PKG" ]]; then
     # B1 payload gate (ISSUS@001): launcher + non-empty runtime must both
     # ship, and no doubled directory (bin/bin, lib/lib, share/share).
     PAYLOAD_LIST=$(bsdtar -tf "$BUILT_PKG")
-    grep -qx 'data/data/com.termux/files/usr/bin/opencode-wrapper' <<<"$PAYLOAD_LIST" || {
-        echo "FATAL: package payload missing data/data/com.termux/files/usr/bin/opencode-wrapper launcher" >&2
+    grep -qx 'data/data/com.termux/files/usr/bin/exelyn-wrapper' <<<"$PAYLOAD_LIST" || {
+        echo "FATAL: package payload missing data/data/com.termux/files/usr/bin/exelyn-wrapper launcher" >&2
         echo "$PAYLOAD_LIST" >&2
         exit 1
     }

@@ -4,14 +4,14 @@
 > 状态：active ｜ 适用版本：全代
 
 ## 目标
-为 `bun` 与 `opencode` 产出可安装的 Debian 包：
+为 `bun` 与 `exelyn` 产出可安装的 Debian 包：
 - `bun_<ver>_arm64.deb`
-- `opencode_<ver>_arm64.deb`
+- `exelyn_<ver>_arm64.deb`
 
 ## 架构与依赖约束
 - `Architecture` 使用 Debian 规范值：`arm64`
 - `Depends` 需按本地运行时实测确定，不预设固定 `libc6` 结论
-- `termux-services` 作为可选依赖（`Recommends`），用于 `sv` 管理 `opencode web`
+- `termux-services` 作为可选依赖（`Recommends`），用于 `sv` 管理 `exelyn web`
 
 ## 目录（staging）
 ```text
@@ -35,17 +35,17 @@ packing/deb/
 ## 安装后检查
 ```bash
 bun --version
-opencode --version
+exelyn --version
 command -v bun
-command -v opencode
+command -v exelyn
 
 # 可选：服务检查（需 termux-services）
-sv status opencode-web
+sv status exelyn-web
 ```
 
-## opencode-web 服务（sv）
-- 服务目录：`$PREFIX/share/termux-services/opencode-web`
-- 默认启用：安装后会创建 `$PREFIX/var/service/opencode-web` 软链接
+## exelyn-web 服务（sv）
+- 服务目录：`$PREFIX/share/termux-services/exelyn-web`
+- 默认启用：安装后会创建 `$PREFIX/var/service/exelyn-web` 软链接
 - 默认工作目录：`$HOME`
 - 默认监听：`0.0.0.0:4096`（局域网可访问）
 - 可通过环境变量覆盖：

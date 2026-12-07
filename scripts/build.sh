@@ -8,7 +8,7 @@ OPENCODE_SRC_DIR="${OPENCODE_SRC_DIR:-$ROOT_DIR/sources/opencode/repo}"
 OUT_DIR="${OPENCODE_OUT_DIR:-$ROOT_DIR/artifacts/staged}"
 
 # STANDALONE=1 stages the opencode-wrapper-standalone layout (lib/opencode-wrapper/
-# + bin/opencode-wrapper launcher) into a separate prefix so the standalone
+# + bin/exelyn-wrapper launcher) into a separate prefix so the standalone
 # packages never mix with the glibc mainline tree (both deb packagers copy the
 # whole staged prefix into the package).
 STANDALONE="${STANDALONE:-0}"
@@ -57,14 +57,14 @@ if [[ -f "$BUNDLE_INPUT" ]]; then
 fi
 
 if [[ "$STANDALONE" == "1" ]]; then
-	# Standalone entry is the bash launcher (repo bin/opencode-wrapper); it
+	# Standalone entry is the bash launcher (repo bin/exelyn-wrapper); it
 	# resolves the runtime via ../lib/opencode-wrapper/runtime/opencode.
-	[[ -f "$ROOT_DIR/bin/opencode-wrapper" ]] || fail "missing launcher: bin/opencode-wrapper"
-	install -m 755 "$ROOT_DIR/bin/opencode-wrapper" "$PREFIX_DIR/bin/opencode-wrapper"
+	[[ -f "$ROOT_DIR/bin/exelyn-wrapper" ]] || fail "missing launcher: bin/exelyn-wrapper"
+	install -m 755 "$ROOT_DIR/bin/exelyn-wrapper" "$PREFIX_DIR/bin/exelyn-wrapper"
 else
-	# bin-direct: packaged bin/opencode IS the wrapped runtime ELF itself
-	ln -f "$LIB_DIR/runtime/opencode" "$PREFIX_DIR/bin/opencode" 2>/dev/null || \
-		install -m 755 "$LIB_DIR/runtime/opencode" "$PREFIX_DIR/bin/opencode"
+	# bin-direct: packaged bin/exelyn IS the wrapped runtime ELF itself
+	ln -f "$LIB_DIR/runtime/opencode" "$PREFIX_DIR/bin/exelyn" 2>/dev/null || \
+		install -m 755 "$LIB_DIR/runtime/opencode" "$PREFIX_DIR/bin/exelyn"
 fi
 if [[ -f "$ROOT_DIR/tools/plugin-manager.sh" ]]; then
 	install -m 755 "$ROOT_DIR/tools/plugin-manager.sh" "$LIB_DIR/tools/plugin-manager.sh"
@@ -98,7 +98,7 @@ if [[ -f "$DOCS_LIST" ]]; then
 fi
 
 write_build_meta "$ROOT_DIR/artifacts/opencode/build.meta" \
-	"component=opencode" \
+	"component=exelyn" \
 	"prefix=$PREFIX_DIR" \
 	"runtime_mode=android-only" \
 	"runtime_path=$LIB_DIR/runtime/opencode"

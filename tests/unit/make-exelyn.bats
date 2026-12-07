@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Unit tests for tools/make-opencode (CLI flag -> make variable mapping).
+# Unit tests for tools/make-exelyn (CLI flag -> make variable mapping).
 #
 # `make` is stubbed on PATH to print the exact argument vector it receives, so
 # these tests assert the wrapper's translation without running a real build.
@@ -8,7 +8,7 @@ load '../lib/helper'
 
 setup() {
 	make_tmpdir
-	MK="$(script_path tools/make-opencode)"
+	MK="$(script_path tools/make-exelyn)"
 	STUB_BIN="$TEST_TMPDIR/bin"
 	mkdir -p "$STUB_BIN"
 	cat >"$STUB_BIN/make" <<'EOF'
