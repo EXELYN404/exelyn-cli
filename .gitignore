@@ -1,0 +1,22 @@
+node_modules/
+.env
+logs/
+temp/
+backups/
+*.log
+dist/
+build/
+.cache/
+
+# Memory
+memory/*.db
+memory/*.json
+
+# Demo
+*.mp4
+
+output/*
+output/*
+
+# Agent tooling state
+.openhands/
