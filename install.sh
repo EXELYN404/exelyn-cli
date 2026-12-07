@@ -12,11 +12,26 @@ CYN='\033[0;36m'
 clear
 
 echo ""
-echo -e "${CYN}${BLD}"
-echo -e "░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀"
-echo -e "░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░"
-echo -e "░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░"
-echo -e "${RST}"
+ART=$'\033[1;97m'
+SHD=$'\033[38;5;240m'
+
+# Cetak satu baris art: huruf terang, shadow (░) redup.
+art_line() {
+  local line="$1" out="" i ch
+  for ((i = 0; i < ${#line}; i++)); do
+    ch="${line:i:1}"
+    if [ "$ch" = "░" ]; then
+      out="${out}${SHD}░${ART}"
+    else
+      out="${out}${ch}"
+    fi
+  done
+  printf '%s%s%s\n' "$ART" "$out" "$RST"
+}
+
+art_line '░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀'
+art_line '░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░'
+art_line '░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░'
 echo -e "${DIM}  Installer v1.0 · modular terminal AI · by EXELYN 404${RST}"
 echo ""
 echo -e "${DIM}  Modular AI agent dengan Multi-Crew System${RST}"

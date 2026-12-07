@@ -17,6 +17,7 @@ const c = {
   green  : '\x1b[32m', yellow : '\x1b[33m',
   cyan   : '\x1b[36m', magenta: '\x1b[35m',
   white  : '\x1b[37m',
+  art    : '\x1b[1m\x1b[97m', shadow : '\x1b[38;5;240m',
 };
 
 const rl  = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -37,12 +38,18 @@ function header(step, total, title) {
   divider();
 }
 
+const BANNER_ART = [
+  '░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀',
+  '░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░',
+  '░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░',
+];
+
+function paintArt(line) {
+  return `${c.art}${line.replace(/░+/g, (run) => `${c.shadow}${run}${c.art}`)}${c.reset}`;
+}
+
 function banner() {
-  console.log(`${c.cyan}${c.bold}`);
-  console.log('░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀');
-  console.log('░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░');
-  console.log('░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░');
-  console.log(`${c.reset}`);
+  BANNER_ART.forEach((line) => console.log(paintArt(line)));
   console.log(`  ${c.bold}SETUP WIZARD v2.0${c.reset} ${c.dim}· modular terminal AI · by EXELYN 404${c.reset}`);
   nl();
   log(`${c.dim}Ketik jawaban dan tekan Enter. Kosongkan untuk skip/default.${c.reset}`);

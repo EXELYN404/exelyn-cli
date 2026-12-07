@@ -14,6 +14,8 @@ const c = {
   yellow: '\x1b[33m',
   red: '\x1b[31m',
   magenta: '\x1b[35m',
+  art: '\x1b[1m\x1b[97m',
+  shadow: '\x1b[38;5;240m',
 };
 
 const AGENT_NAME = process.env.AGENT_NAME || 'EXELYN CLI';
@@ -45,12 +47,21 @@ function getGreeting() {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+const BANNER_ART = [
+  '░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀',
+  '░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░',
+  '░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░',
+];
+
+// Shadow (░) dibuat redup supaya huruf tetap terbaca, bukan menyatu jadi satu blok.
+function paintArt(line) {
+  return `${c.art}${line.replace(/░+/g, (run) => `${c.shadow}${run}${c.art}`)}${c.reset}`;
+}
+
 function printBanner() {
   const provider = process.env.AI_PROVIDER || 'gemini';
   console.log(`
-${c.cyan}${c.bold}░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀
-░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░
-░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░${c.reset}
+${BANNER_ART.map(paintArt).join('\n')}
 ${c.dim}        modular terminal AI · by EXELYN 404${c.reset}
 
 ${c.bold}  Status   :${c.reset} ${c.green}ONLINE${c.reset}
