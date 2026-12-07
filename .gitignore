@@ -27,6 +27,7 @@ f2.bin
 package/bin/opencode
 
 # Project metadata
+.openhands/
 .ai/
 .sisyphus/
 .omo/
