@@ -65,9 +65,9 @@
 
 | 仓库 | issue | 当前结论 | 本地动作 |
 |---|---|---|---|
-| EXELYN404/exelyn-agent | #25 | OpenTUI 0.5.12 chunk 文件名漂移破构建 | 已修：apply-platform-patch.sh 动态发现（ce1c2ca），已关闭 |
-| EXELYN404/exelyn-agent | #23/#24/#17 | bun 1.4.2 SIGSEGV@0x40 / SIGSYS | RC3 全家族 bun 1.4.0 重建；v1 1.18.32-3 用户实证通过 |
-| EXELYN404/exelyn-agent | #17/#24/#36/#37 | native 包缺 seccomp shim（**已修**） | 修复：family-v2-native/compressed 接 harden-native，打包 ship shim（`217f88d`/`080a6fd`）；Push261016 起全家族 hardened |
+| EXELYN404/exelyn-cli | #25 | OpenTUI 0.5.12 chunk 文件名漂移破构建 | 已修：apply-platform-patch.sh 动态发现（ce1c2ca），已关闭 |
+| EXELYN404/exelyn-cli | #23/#24/#17 | bun 1.4.2 SIGSEGV@0x40 / SIGSYS | RC3 全家族 bun 1.4.0 重建；v1 1.18.32-3 用户实证通过 |
+| EXELYN404/exelyn-cli | #17/#24/#36/#37 | native 包缺 seccomp shim（**已修**） | 修复：family-v2-native/compressed 接 harden-native，打包 ship shim（`217f88d`/`080a6fd`）；Push261016 起全家族 hardened |
 
 ## 2026-09-29 追加（RC4 实测反馈）
 

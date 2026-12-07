@@ -77,7 +77,7 @@ pkg_base_name() {
 	esac
 }
 
-# pkg_display_name NAME — EXELYN AGENT package name for a family
+# pkg_display_name NAME — EXELYN CLI package name for a family
 # (opencode -> exelyn, opencode1 -> exelyn1, opencode-wrapper -> exelyn-wrapper).
 pkg_display_name() {
 	case "${1:-}" in
@@ -99,6 +99,18 @@ pkg_bin_name() {
 # pkgrel_default — pacman pkgrel 默认值（PKGREL 环境变量优先）。
 pkgrel_default() {
 	echo "${PKGREL:-1}"
+}
+
+# install_exelyn_local_root ROOT PREFIX — ship the Exelyn-0.7B runtime manager,
+# system config, prompt and on-demand plugin into a package staging root.
+install_exelyn_local_root() {
+        local root="$1" prefix="${2:-$PREFIX}"
+        local repo="${ROOT_DIR:-${ROOT:?ROOT_DIR or ROOT must point at the repo root}}"
+        install -D -m755 "$repo/scripts/exelyn-local.sh" "$root$prefix/bin/exelyn-local"
+        install -D -m644 "$repo/packing/opencode/opencode.json" "$root$prefix/etc/opencode/opencode.json"
+        install -D -m644 "$repo/packing/opencode/plugin/exelyn-local.js" "$root$prefix/etc/opencode/plugin/exelyn-local.js"
+        install -D -m644 "$repo/packing/opencode/plugin/package.json" "$root$prefix/etc/opencode/plugin/package.json"
+        install -D -m644 "$repo/packing/opencode/prompts/exelyn-0.7b.md" "$root$prefix/share/exelyn/prompts/exelyn-0.7b.md"
 }
 
 # require_hardened BIN — 产物必须引用 libopencode-crhandler.so（零位移

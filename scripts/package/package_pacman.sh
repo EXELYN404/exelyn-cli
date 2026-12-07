@@ -8,7 +8,7 @@ PACKAGER_NAME="${PACKAGER_NAME:-EXELYN 404 <exelyn404@users.noreply.github.com>}
 PKGREL="$(pkgrel_default)"
 
 [[ -x "$STAGED_PREFIX/lib/opencode/runtime/opencode" ]] || {
-	echo "Error: missing EXELYN AGENT runtime"
+	echo "Error: missing EXELYN CLI runtime"
 	exit 1
 }
 [[ -x "$STAGED_PREFIX/bin/exelyn" ]] || {
@@ -54,7 +54,6 @@ sed -i "s/^pkgrel=.*/pkgrel=$PKGREL/" "$TMP_PKGBUILD"
 # Bin-only + phase0 absolute convention: ship ONLY usr/bin/exelyn1 under the
 # termux-pacman absolute member form data/data/com.termux/files/usr/...
 # These sed commands enforce it on the temp copy as a safety net.
-sed -i '/^package() {/,/^}/c\package() {\n  mkdir -p "$pkgdir/data/data/com.termux/files/usr/bin" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime"\n  install -D -m755 "${_staged_prefix}/lib/opencode/runtime/opencode" "$pkgdir/data/data/com.termux/files/usr/lib/opencode/runtime/opencode"\n  install -D -m755 "$REPO_ROOT/scripts/exelyn1-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/exelyn1"\n  ln -sfn exelyn1 "$pkgdir/data/data/com.termux/files/usr/bin/opencode1"\n}' "$TMP_PKGBUILD"
 # Remove hook scripts that reference dropped files (run-system-skills.sh)
 sed -i '/^post_install() {/,/^}/d; /^post_upgrade() {/,/^}/d; /^pre_remove() {/,/^}/d; /^post_remove() {/,/^}/d' "$TMP_PKGBUILD"
 

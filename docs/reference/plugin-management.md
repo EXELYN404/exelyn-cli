@@ -80,7 +80,7 @@ Default safety recommendation:
 Suggested replacement candidate for oauth-login style plugin flow:
 
 - `https://github.com/andyvandaric/opencode-ag-auth`
-  - active repository and explicit EXELYN AGENT auth plugin focus
+  - active repository and explicit EXELYN CLI auth plugin focus
   - supports local file plugin registration path for Termux-first setups
 
 ## Seamless migration to packaged plugin path

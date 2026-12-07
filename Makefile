@@ -1,4 +1,4 @@
-# EXELYN AGENT for Termux - local build orchestrator
+# EXELYN CLI for Termux - local build orchestrator
 
 SHELL := /data/data/com.termux/files/usr/bin/bash
 .DEFAULT_GOAL := $(if $(strip $(family)),family,help)
@@ -33,7 +33,7 @@ HOOK_STALE_SERVE_KILL_VERSIONS ?= 2.0.[0-3]
 
 # Release upload target variables
 TAG ?= Push$(shell date +%y%m%d)
-REPO ?= EXELYN404/exelyn-agent
+REPO ?= EXELYN404/exelyn-cli
 # DRY_RUN=1 prints mutating gh commands instead of executing them (release-path
 # verification without touching real releases — docs-reorg-maint E5).
 DRY_RUN ?= 0
@@ -65,7 +65,7 @@ COMPAT_VERDICT = $(shell $(call COMPAT_PREDICT,$(1)) 2>&1)
 .PHONY: help all runtime stage deb pacman deb-native pacman-native native-pkg batch clean status steps matrix selfcheck release-upload test transplant transplant-predict transplant-check transplant-upx seccomp-harden family-wrapper family-native family-compressed deb-compressed pacman-compressed compat-graft-renderer range-build fleet-upx fleet-status sha-stage push-stage clean-artifacts clean-version compressed-one
 
 help:
-	@echo "EXELYN AGENT Termux build helper"
+	@echo "EXELYN CLI Termux build helper"
 	@echo
 	@echo "━━━ [Families] Single-version per-family builds ━━━"
 	@echo "  make family-wrapper VER=1.18.21       # wrapper (deb + pacman)"
@@ -781,7 +781,7 @@ clean:
 # Usage:
 #   make release-upload TAG=Push260522 VERS='1.15.[1-7]'
 #   make release-upload TAG=Push260522 VERS='1.15.[1-7]' PKG=deb
-#   make release-upload VERS='1.2.[10-20]' REPO=EXELYN404/exelyn-agent
+#   make release-upload VERS='1.2.[10-20]' REPO=EXELYN404/exelyn-cli
 #	 make release-upload TAG=Push260901 NATIVE=1 VER=1.3.13   # + native assets
 #	                                                           #   (raw binary + report + watcher + opencode deb/pacman providers)
 #	 make release-upload TAG=Stable260901 NATIVE=STABLE VER=1.18.21
@@ -797,7 +797,7 @@ clean:
 #   TAG     = Push<YYMMDD> (auto-generated)
 #   VERS    = (required for wrapper batch; may be omitted when NATIVE=1 + VER)
 #   PKG     = both
-#   REPO    = EXELYN404/exelyn-agent
+#   REPO    = EXELYN404/exelyn-cli
 #   NATIVE  = (empty) — set to 1 to also upload native-android transplant
 #             assets (opencode-native + report.json + watcher pkg) for a
 #             single version (VER, or VERS when it is a single version).
@@ -878,9 +878,9 @@ release-upload:
 		echo "Creating release $(TAG)..."; \
 		if [ "$(NATIVE)" = "STABLE" ]; then \
 		np=$(if $(filter 1.%,$(NATIVE_VER)),exelyn1,exelyn); \
-			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "EXELYN AGENT for Termux. Mainline (stable since 27/28): native bionic line - exelyn-<ver>-aarch64-android-native / exelyn_<ver>_aarch64.deb / exelyn-<ver>-*-aarch64.pkg.* - zero-wrapper, full TUI, Android API>=28. Appendix (legacy): wrapper packages exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.*." 2>&1 || exit 1; \
+			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "EXELYN CLI for Termux. Mainline (stable since 27/28): native bionic line - exelyn-<ver>-aarch64-android-native / exelyn_<ver>_aarch64.deb / exelyn-<ver>-*-aarch64.pkg.* - zero-wrapper, full TUI, Android API>=28. Appendix (legacy): wrapper packages exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.*." 2>&1 || exit 1; \
 		else \
-			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "Dual-track EXELYN AGENT for Termux. Track 1 (wrapper appendix, renamed exelyn-wrapper): wrapper packages exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.* - full TUI. Track 2 (native): v1=exelyn1_<ver>_aarch64.deb / exelyn1-<ver>-*-aarch64.pkg.* ; v2=exelyn_* / exelyn-<ver>-* / *-android-native assets - zero-wrapper, full TUI (bionic libopentui.so, W10a 5/5), Android API>=28." 2>&1 || exit 1; \
+			$(GH) release create "$(TAG)" --repo "$(REPO)" --title "$(TAG)" --notes "Dual-track EXELYN CLI for Termux. Track 1 (wrapper appendix, renamed exelyn-wrapper): wrapper packages exelyn1-wrapper_<ver>_aarch64.deb / exelyn1-wrapper-<ver>-aarch64.pkg.tar.* - full TUI. Track 2 (native): v1=exelyn1_<ver>_aarch64.deb / exelyn1-<ver>-*-aarch64.pkg.* ; v2=exelyn_* / exelyn-<ver>-* / *-android-native assets - zero-wrapper, full TUI (bionic libopentui.so, W10a 5/5), Android API>=28." 2>&1 || exit 1; \
 		fi; \
 	else \
 		if [ "$(REBIND)" != "1" ]; then \

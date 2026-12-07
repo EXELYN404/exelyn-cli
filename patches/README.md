@@ -1,4 +1,4 @@
-# Patches for EXELYN AGENT Android support
+# Patches for EXELYN CLI Android support
 
 These patches modify the upstream OpenCode source (`github.com/anomalyco/opencode`)
 to support Android/Termux as a build target.

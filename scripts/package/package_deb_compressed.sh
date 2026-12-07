@@ -66,6 +66,9 @@ LAUNCHER_SRC="$ROOT_DIR/scripts/$(pkg_bin_name "$FAMILY")-launcher.sh"
 install -D -m755 "$COMPRESSED_BIN" "$DEB_ROOT$PREFIX/lib/$FAMILY/runtime/opencode"
 install -D -m755 "$LAUNCHER_SRC" "$DEB_ROOT$PREFIX/bin/$BIN_NAME"
 ln -sfn "$BIN_NAME" "$DEB_ROOT$PREFIX/bin/$FAMILY"
+if [[ "$FAMILY" == "opencode" ]]; then
+	install_exelyn_local_root "$DEB_ROOT" "$PREFIX"
+fi
 
 # crhandler shim (REQUIRED, unconditional): the compressed input is always the
 # hardened native runtime whose DT_NEEDED libopencode-crhandler.so resolves via
@@ -125,7 +128,7 @@ Depends:
 Provides: exelyn1 (= $VERSION)
 Replaces: exelyn1-compressed (<< 3.0.0), opencode-compressed (<< 2.0.0)
 Conflicts: exelyn1, exelyn1-wrapper, exelyn1-wrapper-standalone, opencode1, opencode1-wrapper, opencode1-wrapper-standalone
-Description: EXELYN AGENT1 compressed variant (v1 family, UPX-packed bionic runtime)
+Description: EXELYN CLI v1 compressed variant (v1 family, UPX-packed bionic runtime)
  v1-family UPX-packed variant of the native bionic ELF. Zero glibc
  dependencies, Android API >= 28, bin-direct (no wrapper). Coexists with
  v2 exelyn (mainline) and other exelyn1 variants; no Replaces by
@@ -142,7 +145,7 @@ Maintainer: $MAINTAINER
 Depends:
 Provides: exelyn (= $VERSION)
 Conflicts: exelyn, exelyn-wrapper, exelyn-wrapper-standalone, opencode, opencode-wrapper, opencode-wrapper-standalone
-Description: EXELYN AGENT compressed variant (v2 family, UPX-packed bionic runtime)
+Description: EXELYN CLI compressed variant (v2 family, UPX-packed bionic runtime)
  v2-family UPX-packed variant of the native bionic ELF. Zero glibc
  dependencies, Android API >= 28, bin-direct (no wrapper). Occupies the
  v2 slot (bin/exelyn + lib/opencode, shared plain XDG roots as the same
@@ -160,7 +163,7 @@ cat >"$DEB_ROOT/DEBIAN/postinst" <<'POSTINST'
 set -e
 # v1 compressed (opencode1) install hook — auto-migrate pre-v2-era config once.
 CFG_DIR="$(printf '%s' "${XDG_CONFIG_HOME:-$HOME/.config}/opencode")"
-echo "EXELYN AGENT1 compressed variant installed (UPX-packed v1 bionic runtime; coexists with v2 exelyn)"
+echo "EXELYN CLI v1 compressed variant installed (UPX-packed v1 bionic runtime; coexists with v2 exelyn)"
 echo "Run: exelyn1 --version"
 echo "Runtime is UPX-packed: invoke via the exelyn1 launcher only (direct runtime exec cannot resolve libs under memfd)."
 # Feature detection FIRST (v12.2): `check` prints the detected state and
@@ -190,7 +193,7 @@ cat >"$DEB_ROOT/DEBIAN/postinst" <<'POSTINST'
 set -e
 # v2 compressed (opencode-compressed) install hook — same generation as the
 # v2 native mainline: plain XDG roots, no config migration, no re-rooting.
-echo "EXELYN AGENT compressed variant installed (UPX-packed v2 bionic runtime; mutually exclusive with the v2 native mainline)"
+echo "EXELYN CLI compressed variant installed (UPX-packed v2 bionic runtime; mutually exclusive with the v2 native mainline)"
 echo "Run: exelyn --version"
 echo "Runtime is UPX-packed: invoke via the exelyn launcher only (direct runtime exec cannot resolve libs under memfd)."
 exit 0

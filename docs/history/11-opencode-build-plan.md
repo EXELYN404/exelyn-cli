@@ -1,4 +1,4 @@
-# 11 - EXELYN AGENT Build Plan
+# 11 - EXELYN CLI Build Plan
 
 
 > **历史快照，勿按此操作。** 现行文档见 [docs/README.md](../README.md)。
@@ -33,7 +33,7 @@
 
 | 模式 | 触发条件 | runtime 文件 | 是否依赖外部 bun |
 |------|----------|-------------|-----------------|
-| `release-loader` | 有 `exelyn-agent` runtime | `runtime/opencode` | ❌ 不依赖 |
+| `release-loader` | 有 `exelyn-cli` runtime | `runtime/opencode` | ❌ 不依赖 |
 | `release-raw` | 有 `opencode` runtime | `runtime/opencode` | ❌ 不依赖 |
 | `source-only` | 无 runtime 输入 | 无 | ✅ 依赖 |
 

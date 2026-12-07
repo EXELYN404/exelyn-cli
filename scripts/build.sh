@@ -19,7 +19,7 @@ else
 	PREFIX_DIR="${OPENCODE_PREFIX_DIR:-$OUT_DIR/prefix}"
 	LIB_DIR="$PREFIX_DIR/lib/opencode"
 fi
-RUNTIME_INPUT="${OPENCODE_RUNTIME_INPUT:-$ROOT_DIR/artifacts/opencode/runtime/exelyn-agent}"
+RUNTIME_INPUT="${OPENCODE_RUNTIME_INPUT:-$ROOT_DIR/artifacts/opencode/runtime/exelyn-cli}"
 
 ensure_dir "$LIB_DIR/runtime"
 ensure_dir "$PREFIX_DIR/bin"
@@ -40,20 +40,20 @@ else
 	log "source tree not found; continuing runtime-only staging"
 fi
 
-# Install wrapped EXELYN AGENT binary (the real EXELYN AGENT app)
+# Install wrapped EXELYN CLI binary (the real EXELYN CLI app)
 if [[ -f "$RUNTIME_INPUT" ]]; then
 	install -m 755 "$RUNTIME_INPUT" "$LIB_DIR/runtime/opencode"
-	log "installed EXELYN AGENT app binary"
+	log "installed EXELYN CLI app binary"
 	RUNTIME_MODE="opencode-wrapped"
 else
 	fail "no runtime found at $RUNTIME_INPUT"
 fi
 
-# Optional: EXELYN AGENT JS bundle (built on CI, run via Android Bun)
+# Optional: EXELYN CLI JS bundle (built on CI, run via Android Bun)
 BUNDLE_INPUT="${OPENCODE_BUNDLE_INPUT:-$ROOT_DIR/artifacts/opencode/runtime/bundle.js}"
 if [[ -f "$BUNDLE_INPUT" ]]; then
 	install -m 644 "$BUNDLE_INPUT" "$LIB_DIR/bundle.js"
-	log "installed EXELYN AGENT JS bundle"
+	log "installed EXELYN CLI JS bundle"
 fi
 
 if [[ "$STANDALONE" == "1" ]]; then

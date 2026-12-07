@@ -44,7 +44,9 @@ echo "gate ok: $v"
 # ---- deb: payload MUST land at $PREFIX/bin/exelyn (never usr/tmp) ----
 rm -rf "$DEB_ROOT"
 mkdir -p "$DEB_ROOT/DEBIAN"
-install -D -m755 "$WRAP" "$DEB_ROOT$PREFIX/bin/exelyn"
+install -D -m755 "$WRAP" "$DEB_ROOT$PREFIX/bin/.exelyn-bin"
+install -D -m755 "$ROOT/scripts/exelyn-launcher.sh" "$DEB_ROOT$PREFIX/bin/exelyn"
+install_exelyn_local_root "$DEB_ROOT" "$PREFIX"
 ln -sfn exelyn "$DEB_ROOT$PREFIX/bin/opencode"
 ln -sfn exelyn "$DEB_ROOT$PREFIX/bin/opencode-wrapper"
 chmod 755 "$DEB_ROOT" "$DEB_ROOT/DEBIAN"
@@ -69,7 +71,7 @@ cat > "$WORK/PKGBUILD" <<PKGB
 pkgname=exelyn-wrapper
 pkgver=$VER
 pkgrel=$PKGREL
-pkgdesc='EXELYN AGENT AI coding assistant for Termux (wrapper appendix, exelyn-wrapper)'
+pkgdesc='EXELYN CLI AI coding assistant for Termux (wrapper appendix, exelyn-wrapper)'
 arch=('aarch64')
 url='https://github.com/anomalyco/opencode'
 license=('MIT')
@@ -80,7 +82,13 @@ source=()
 sha256sums=()
 
 package() {
-  install -D -m755 "$WRAP" "\$pkgdir/usr/bin/exelyn"
+  install -D -m755 "$WRAP" "\$pkgdir/usr/bin/.exelyn-bin"
+  install -D -m755 "$ROOT/scripts/exelyn-launcher.sh" "\$pkgdir/usr/bin/exelyn"
+  install -D -m755 "$ROOT/scripts/exelyn-local.sh" "\$pkgdir/usr/bin/exelyn-local"
+  install -D -m644 "$ROOT/packing/opencode/opencode.json" "\$pkgdir/usr/etc/opencode/opencode.json"
+  install -D -m644 "$ROOT/packing/opencode/plugin/exelyn-local.js" "\$pkgdir/usr/etc/opencode/plugin/exelyn-local.js"
+  install -D -m644 "$ROOT/packing/opencode/plugin/package.json" "\$pkgdir/usr/etc/opencode/plugin/package.json"
+  install -D -m644 "$ROOT/packing/opencode/prompts/exelyn-0.7b.md" "\$pkgdir/usr/share/exelyn/prompts/exelyn-0.7b.md"
   ln -sfn exelyn "\$pkgdir/usr/bin/opencode"
   ln -sfn exelyn "\$pkgdir/usr/bin/opencode-wrapper"
 }

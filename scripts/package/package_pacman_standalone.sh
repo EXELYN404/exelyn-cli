@@ -13,7 +13,7 @@ PKGREL="$(pkgrel_default)"
 
 # Standalone staged prefix must use the independent lib prefix.
 [[ -x "$STAGED_PREFIX/lib/opencode-wrapper/runtime/opencode" ]] || {
-	echo "Error: missing EXELYN AGENT standalone runtime" >&2
+	echo "Error: missing EXELYN CLI standalone runtime" >&2
 	exit 1
 }
 [[ -x "$STAGED_PREFIX/bin/exelyn-wrapper" ]] || {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# EXELYN AGENT Termux 快速构建脚本
+# EXELYN CLI Termux 快速构建脚本
 # 用法: bash quick-build.sh <版本号>
 # 示例: bash quick-build.sh 1.2.10
 
@@ -8,7 +8,7 @@ set -e
 VERSION="${1:-1.2.10}"
 WORK_DIR="\~/work-$VERSION"
 
-echo "=== EXELYN AGENT Termux Build ==="
+echo "=== EXELYN CLI Termux Build ==="
 echo "Version: $VERSION"
 echo "Work dir: $WORK_DIR"
 echo ""
@@ -33,7 +33,7 @@ python3 build.py "$WORK_DIR/package/bin/opencode" --wrapper ./wrapper
 # Step 4: 放入构建系统
 echo "[4/5] 放入构建系统..."
 mkdir -p ~/termux.opencode.all/artifacts/opencode/runtime
-cp "$WORK_DIR/package/bin/exelyn-agent" ~/termux.opencode.all/artifacts/opencode/runtime/exelyn-agent
+cp "$WORK_DIR/package/bin/exelyn-cli" ~/termux.opencode.all/artifacts/opencode/runtime/exelyn-cli
 
 # Step 5: 构建和打包
 echo "[5/5] 构建和打包..."

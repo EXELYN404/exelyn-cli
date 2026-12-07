@@ -41,7 +41,7 @@ Examples:
 
 1. Create a dedicated user (recommended): `github-runner`
 2. Register runner in repository settings:
-   - Repo: `EXELYN404/exelyn-agent`
+   - Repo: `EXELYN404/exelyn-cli`
 3. Assign labels:
    - `self-hosted`, `linux`, `armv7`
 4. Run as a service for reliability
@@ -118,4 +118,4 @@ file assets/bun-linux-armv7-native
 # expect: ELF 32-bit LSB executable, ARM ...
 ```
 
-Once this succeeds, proceed to EXELYN AGENT armv7 compile/packaging on top of that Bun binary.
+Once this succeeds, proceed to EXELYN CLI armv7 compile/packaging on top of that Bun binary.

@@ -9,7 +9,7 @@
 
 ### 1.1 Repositories and role split
 
-- `exelyn-agent` (OCT): core runtime/package workflow (mainline)
+- `exelyn-cli` (OCT): core runtime/package workflow (mainline)
 - `oh-my-litecode` (OML): orchestration/command bridge
 - `opencode-plugins-termux`: newly established external plugin builder route
 

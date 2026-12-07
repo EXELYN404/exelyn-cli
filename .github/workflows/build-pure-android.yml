@@ -1,10 +1,10 @@
-# Build EXELYN AGENT for Android
+# Build EXELYN CLI for Android
 # 1. Clone upstream source → apply patches → bun build --compile
 # 2. Download Android Bun
 # 3. Wrap with bun-termux-loader (pre-built aarch64 wrapper)
 # 4. Package as .deb / .pkg.tar.xz
 
-name: Build EXELYN AGENT for Android
+name: Build EXELYN CLI for Android
 
 on:
   workflow_dispatch:
@@ -63,7 +63,7 @@ jobs:
             python3 "$GITHUB_WORKSPACE/tools/build-bionic/apply-branding.py" .
           fi
 
-      - name: Build EXELYN AGENT binary
+      - name: Build EXELYN CLI binary
         run: |
           set -euo pipefail
           cd out/build/opencode-source
@@ -121,8 +121,8 @@ jobs:
             # Find output (naming: input + "-termux")
             TERMUX_BIN="${BIN}-termux"
             if [[ -f "$TERMUX_BIN" ]]; then
-              cp "$TERMUX_BIN" out/bundle/exelyn-agent-aarch64
-              file out/bundle/exelyn-agent-aarch64
+              cp "$TERMUX_BIN" out/bundle/exelyn-cli-aarch64
+              file out/bundle/exelyn-cli-aarch64
             else
               echo "Wrapper did not produce $TERMUX_BIN" >&2
               exit 1

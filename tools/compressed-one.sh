@@ -21,7 +21,7 @@ VER="${1:?usage: compressed-one.sh <version> [upload|noupload] [--noupx]}"
 DO_UPLOAD="${2:-upload}"            # upload | noupload
 [[ "${3:-}" == "--noupx" ]] && NOUPX=1 || NOUPX="${NOUPX:-0}"
 TAG="${TAG:?TAG is required (batch tag, e.g. Push261016) — make compressed-one passes it automatically}"
-REPO="${REPO:-EXELYN404/exelyn-agent}"
+REPO="${REPO:-EXELYN404/exelyn-cli}"
 FAMILY="${OCOMP_FAMILY:-opencode}"
 
 # REPO_ROOT 经 BASH_SOURCE 推导（tools/ 的上一级），禁硬编码 home

@@ -7,13 +7,13 @@ This repo intentionally disables GitHub Actions for release builds because the v
 
 ## Canonical inputs
 
-- Source repo: `~/develop/exelyn-agent`
+- Source repo: `~/develop/exelyn-cli`
 - Upstream runtime source: `opencode-linux-arm64@<version>` (npm package)
 - Wrapper tool: `~/bun-termux-loader` (or equivalent repo with `build.py`)
 
 ## Canonical outputs
 
-- Wrapped runtime: `artifacts/opencode/runtime/exelyn-agent`
+- Wrapped runtime: `artifacts/opencode/runtime/exelyn-cli`
 - Staged tree: `artifacts/staged/...`
 - Package work dirs (generated, disposable): `packing/dpkg/work`, `packing/pacman/src`
 

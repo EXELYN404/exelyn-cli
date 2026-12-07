@@ -38,7 +38,7 @@ NODES_YAML="${MAINTAIN_NODES_YAML:-$REPO_ROOT/artifacts/fleet-nodes.yaml}"
 STATE_JSON="${MAINTAIN_STATE_JSON:-$REPO_ROOT/artifacts/fleet-state.json}"
 FLEET_PUSH="$REPO_ROOT/tools/fleet-push.py"
 LAYERS_TSV="$REPO_ROOT/tools/clear-layers.tsv"
-REPO_SLUG="${MAINTAIN_REPO:-EXELYN404/exelyn-agent}"
+REPO_SLUG="${MAINTAIN_REPO:-EXELYN404/exelyn-cli}"
 RBASE_SH='$HOME/opc-fleet'      # remote shell path (expanded node-side)
 RBASE_REL="opc-fleet"           # scp destination relative to remote $HOME
 POLL_SEC="${MAINTAIN_POLL_SEC:-20}"
@@ -917,7 +917,7 @@ cmd_sync_db() {
 	# regressed db
 	[ "${n:-0}" -ge 10 ] || die "unified db looks wrong (entries=${n:-0}, expect >=10) — refusing to publish"
 	log "unified db OK: ${n} entries, $(wc -c <"$tmp") bytes"
-	local repos=(codegraph-termux exelyn-agent freebuff-termux codebuff-termux)
+	local repos=(codegraph-termux exelyn-cli freebuff-termux codebuff-termux)
 	for r in "${repos[@]}"; do
 		t=$(gh api "repos/EXELYN404/$r/releases/latest" --jq .tag_name) \
 			|| { echo "Error: resolve latest failed: $r" >&2; fail=1; continue; }

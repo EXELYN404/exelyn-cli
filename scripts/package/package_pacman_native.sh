@@ -75,7 +75,7 @@ cat > "$ROOT_DIR/packing/pacman/exelyn.install" <<'OINST'
 post_install() {
     echo ""
     if [ "$PKG_NAME" = "exelyn1" ]; then
-        echo "EXELYN AGENT1 (v1 family) installed - coexists with v2 exelyn."
+        echo "EXELYN CLI v1 (v1 family) installed - coexists with v2 exelyn."
         CFG_DIR="$(printf '%s' "${XDG_CONFIG_HOME:-$HOME/.config}/opencode")"
         # Feature detection FIRST (v12.2): `check` prints the detected state
         # and exits 0 when every skip condition is met — only then does
@@ -92,7 +92,7 @@ post_install() {
             echo "No legacy v1 config found (or already isolated); nothing to migrate."
         fi
     else
-        echo "EXELYN AGENT v2 (mainline) installed - coexists with v1 exelyn1."
+        echo "EXELYN CLI v2 (mainline) installed - coexists with v1 exelyn1."
         echo "Usage: exelyn --version"
     fi
 }

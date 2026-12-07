@@ -128,7 +128,7 @@ resolve the conflict by replacing the other provider.
 
 ### 当前安装指引
 
-- 安装取**最新批次 tag**（`gh release list -R EXELYN404/exelyn-agent -L 3` 查，本表停于 2026-09-06）：native 主线下 `exelyn_<v>_aarch64.deb` / `exelyn-<v>-1-aarch64.pkg.tar.xz`；wrapper 附录下 `exelyn-wrapper_<v>_aarch64.deb` / `exelyn-wrapper-<v>-1-aarch64.pkg.tar.xz`；压缩变体 `exelyn-compressed_*`；UPX 运行时资产 `opencode-native-<v>-upx.xz`。
+- 安装取**最新批次 tag**（`gh release list -R EXELYN404/exelyn-cli -L 3` 查，本表停于 2026-09-06）：native 主线下 `exelyn_<v>_aarch64.deb` / `exelyn-<v>-1-aarch64.pkg.tar.xz`；wrapper 附录下 `exelyn-wrapper_<v>_aarch64.deb` / `exelyn-wrapper-<v>-1-aarch64.pkg.tar.xz`；压缩变体 `exelyn-compressed_*`；UPX 运行时资产 `opencode-native-<v>-upx.xz`。
 - 勿从 `Push260903`（降级批次）下载任何资产。
 
 ## v2.0.0 GA 替换说明（2026-09-21）

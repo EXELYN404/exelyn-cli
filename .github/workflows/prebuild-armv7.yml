@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       opencode_version:
-        description: EXELYN AGENT version tag (metadata/source-attempt)
+        description: EXELYN CLI version tag (metadata/source-attempt)
         required: true
         default: "1.2.10"
       bun_version:
@@ -203,7 +203,7 @@ jobs:
           Version: __OPENCODE_VERSION__
           Architecture: armhf
           Maintainer: EXELYN 404 <exelyn404@users.noreply.github.com>
-          Description: EXELYN AGENT armv7 cross-prebuild handoff template for local Termux final packaging
+          Description: EXELYN CLI armv7 cross-prebuild handoff template for local Termux final packaging
           P2
 
       - name: Generate manifest

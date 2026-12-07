@@ -23,7 +23,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAMILY="${OCOMP_FAMILY:-opencode}"
 TAG="${TAG:?TAG is required (batch tag, e.g. Push261016) — no stale default}"
-REPO="EXELYN404/exelyn-agent"
+REPO="EXELYN404/exelyn-cli"
 WORKROOT="${WORKROOT:-$HOME/tmp/compressed-one}"
 MAX_FAILS="${MAX_FAILS:-2}"
 STATE="$WORKROOT/batch-state"

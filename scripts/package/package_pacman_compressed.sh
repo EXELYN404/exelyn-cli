@@ -195,7 +195,7 @@ if [[ "$FAMILY" == "opencode" ]]; then
 	# single-elf relative symlink target has no usr/ prefix, so the usr/-anchored
 	# sed above misses it (R1 P1-2): v2+single-elf used to bake a dangling link.
 	sed -i "s|lib/opencode1/runtime|lib/opencode/runtime|g" "$TMP_PKGBUILD"
-	sed -i "s/EXELYN AGENT1 compressed/EXELYN AGENT compressed/g" "$TMP_PKGBUILD"
+	sed -i "s/EXELYN CLI v1 compressed/EXELYN CLI compressed/g" "$TMP_PKGBUILD"
 	sed -i "s/opencode1 --version/exelyn --version/g" "$TMP_PKGBUILD"
 fi
 sed -i "s/^pkgver=.*/pkgver=$VERSION/" "$TMP_PKGBUILD"

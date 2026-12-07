@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/scripts/package/lib.sh"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 STAGED_PREFIX="${STAGED_PREFIX:-$ROOT_DIR/artifacts/staged/prefix}"
 MAINTAINER="${MAINTAINER:-EXELYN 404 <exelyn404@users.noreply.github.com>}"
@@ -70,7 +71,7 @@ Priority: optional
 Breaks: exelyn-wrapper (<< $VERSION), opencode-wrapper (<< $VERSION), opencode1-glibc (<< $VERSION)
 Conflicts: opencode (<< 3.0.0), exelyn, exelyn1-native, exelyn1-compressed, opencode1-native, opencode1-compressed, opencode1-glibc
 Replaces: exelyn-wrapper (<< 3.0.0), opencode-wrapper (<< 2.0.0), opencode-glibc (<< 2.0.0), opencode1-glibc
-Description: EXELYN AGENT AI coding assistant for Termux (v1 wrapper; installs as exelyn1 alongside v2 exelyn)
+Description: EXELYN CLI AI coding assistant for Termux (v1 wrapper; installs as exelyn1 alongside v2 exelyn)
  Alternative provider: exelyn1-native (stable mainline since 27/28, full TUI).
 Depends: bash, ncurses
 EOF

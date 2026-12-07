@@ -18,7 +18,7 @@ set -euo pipefail
 # Environment:
 #   PUSH_TAG           Override push tag (default: auto-detect)
 #   TRANSPLANT_ROOT    Override transplant dir (default: artifacts/transplant)
-#   REPO               GitHub repo (default: EXELYN404/exelyn-agent)
+#   REPO               GitHub repo (default: EXELYN404/exelyn-cli)
 
 VERSION="${1:-}"
 [[ -z "$VERSION" ]] && {
@@ -48,7 +48,7 @@ done
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TRANSPLANT_ROOT="${TRANSPLANT_ROOT:-$ROOT_DIR/artifacts/transplant}"
-REPO="${REPO:-EXELYN404/exelyn-agent}"
+REPO="${REPO:-EXELYN404/exelyn-cli}"
 VERSION_DIR="$TRANSPLANT_ROOT/$VERSION"
 
 mkdir -p "$VERSION_DIR"

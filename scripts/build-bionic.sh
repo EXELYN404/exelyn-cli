@@ -460,14 +460,14 @@ CHUNK="$(ls -d "$STORE"/@opentui+core@*/ 2>/dev/null | head -n1)" \
 : "${CHUNK:?Error: @opentui+core store chunk not found — run 'bun install --force --ignore-scripts' in $SRC_DIR}"
 "$ULW_PATCH" "${CHUNK%/}"
 
-# ── 2b. EXELYN AGENT branding (idempotent) ─────────────────────────────
+# ── 2b. EXELYN CLI branding (idempotent) ─────────────────────────────
 # The TUI wordmark and user-facing command hints live in the source tree, so
 # they are rewritten before the bundle is compiled. Engine identifiers
 # (provider IDs, config roots, model ids) are deliberately left untouched.
 BRANDING="$ROOT_DIR/tools/build-bionic/apply-branding.py"
 if [[ -f "$BRANDING" ]]; then
   python3 "$BRANDING" "$SRC_DIR" || {
-    echo "Error: EXELYN AGENT branding patch failed" >&2; exit 1; }
+    echo "Error: EXELYN CLI branding patch failed" >&2; exit 1; }
 fi
 
 # ── bun pin (#23): upstream packageManager gate wants ^1.4.2, but bun 1.4.2

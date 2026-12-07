@@ -37,7 +37,7 @@
 
 ## 3. RFC discussions/29：B1/B2 shipping strategy 投票
 
-- **是什么**: GitHub Discussion **#29**（`EXELYN404/exelyn-agent`），B1/B2 双家族 shipping strategy 的公开投票帖，中英双语改写为投票形态（v12.3 记录，2026-09-30）。开票动作见 `4952235`（2026-09-29，PTY_VARIANT toggle 的 RFC RC5 prep）与 `073718f`（2026-09-29，B1/B2 分类学入 `docs/native-line-evolution.md`，RFC 开放）。
+- **是什么**: GitHub Discussion **#29**（`EXELYN404/exelyn-cli`），B1/B2 双家族 shipping strategy 的公开投票帖，中英双语改写为投票形态（v12.3 记录，2026-09-30）。开票动作见 `4952235`（2026-09-29，PTY_VARIANT toggle 的 RFC RC5 prep）与 `073718f`（2026-09-29，B1/B2 分类学入 `docs/native-line-evolution.md`，RFC 开放）。
 - **四个选项（reaction emoji 映射，单选）**:
   | Emoji | 选项 |
   |---|---|
@@ -46,8 +46,8 @@
   | 🚀 `ROCKET` | ③ 双家族并行 |
   | 👀 `EYES` | 其他想法（回帖表达） |
 - **投票机制**: 每人一个 reaction = 一票；**按 user 去重**——同一个人投多个选项计「多投」，不进有效票。脚本输出 `有效单选 N 人；多投去重 M 人 [...]`。
-- **tally 脚本位置**: **`/data/data/com.termux/files/home/develop/exelyn-agent/.omo/evidence/rc3-release/rfc29-tally.sh`**
-  - 用 GraphQL 取 `repository(owner:"EXELYN 404",name:"exelyn-agent").discussion(number:29).reactionGroups`（`users(first:100)`，`--jq` 抽 content/totalCount/logins），再 `python3` 做去重与票型汇总。
+- **tally 脚本位置**: **`/data/data/com.termux/files/home/develop/exelyn-cli/.omo/evidence/rc3-release/rfc29-tally.sh`**
+  - 用 GraphQL 取 `repository(owner:"EXELYN 404",name:"exelyn-cli").discussion(number:29).reactionGroups`（`users(first:100)`，`--jq` 抽 content/totalCount/logins），再 `python3` 做去重与票型汇总。
   - 必须 `gh auth login` 后才能跑；当前（2026-09-30）gh 未认证 → **票数快照此刻取不到**。
 - **快照落盘**: `.omo/evidence/rc3-release/task-rc5-tally.txt` 与 `task-rc5-tally-gate.txt`（rc5-b1-release 计划 T1 的 D-D gate 产物）。
 - **票的用途（gate 语义）**: `.omo/plans/rc5-b1-release.md` T1 规定——批量重建前先跑 tally；若 👍①（单家族 musl）压倒性胜出 → **暂停并请示用户是否推迟 RC5-B1**。

@@ -13,7 +13,7 @@ set -uo pipefail
 
 TAG="${1:-}"
 MANIFEST="${2:-}"
-REPO="${3:-EXELYN404/exelyn-agent}"
+REPO="${3:-EXELYN404/exelyn-cli}"
 [[ -n "$TAG" ]] || { echo "usage: verify-upload-digest.sh <TAG> [manifest] [repo]" >&2; exit 2; }
 
 if [[ -z "$MANIFEST" ]]; then

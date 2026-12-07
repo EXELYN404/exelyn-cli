@@ -6,7 +6,7 @@ Section: utils
 Priority: optional
 Depends: glibc, openssl-glibc, bash, ncurses
 Conflicts: exelyn-wrapper, opencode-wrapper
-Description: EXELYN AGENT glibc standalone (frozen single-version rollback package)
+Description: EXELYN CLI glibc standalone (frozen single-version rollback package)
  Single frozen version for rollback only. Coexists with the native
  `exelyn` package (no conflicts on literal `exelyn`) but is mutually
  exclusive with `exelyn-wrapper` (both ship bin/exelyn-wrapper entry).

@@ -7,4 +7,4 @@ Priority: optional
 Replaces: exelyn-glibc, opencode-glibc
 Breaks: exelyn-glibc (<< ${OPENCODE_VERSION}), opencode-glibc (<< ${OPENCODE_VERSION})
 Conflicts: exelyn, exelyn-native, exelyn-compressed, opencode, opencode-native, opencode-compressed
-Description: EXELYN AGENT coding agent for Termux with TTY+lock cleanup
+Description: EXELYN CLI coding agent for Termux with TTY+lock cleanup

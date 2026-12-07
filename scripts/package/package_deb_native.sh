@@ -105,7 +105,15 @@ if [[ "$VERSION" == 1.* ]]; then
 		echo "Packaged .grafted marker: $_graft_marker -> $PREFIX/lib/opencode1/runtime/"
 	fi
 else
-	install -m755 "$NATIVE_BIN" "$DEB_ROOT$PREFIX/bin/$BIN_NAME"
+	# v2 native ships the launcher as the entry point so the local model
+	# lifecycle has a place to run; the ELF stays beside it under a hidden
+	# name, keeping DT_RUNPATH $ORIGIN/../lib/opencode valid.
+	install -m755 "$NATIVE_BIN" "$DEB_ROOT$PREFIX/bin/.$BIN_NAME-bin"
+	install -D -m755 "$ROOT_DIR/scripts/exelyn-launcher.sh" "$DEB_ROOT$PREFIX/bin/$BIN_NAME"
+fi
+
+if [[ "$VERSION" != 1.* ]]; then
+	install_exelyn_local_root "$DEB_ROOT" "$PREFIX"
 fi
 # Legacy command compatibility: the branded launcher is the entry point, and
 # the historical name stays as a symlink so old scripts and muscle memory keep
@@ -164,7 +172,7 @@ Priority: optional
 Depends:
 Conflicts: $PKG_CONFLICTS
 Replaces: exelyn1-wrapper-standalone${PKG_REPLACES:+, $PKG_REPLACES}
-Description: EXELYN AGENT native bionic mainline (stable since 27/28). Full TUI via bionic libopentui.so (W10a deep smoke 5/5). Zero glibc dependencies.
+Description: EXELYN CLI native bionic mainline (stable since 27/28). Full TUI via bionic libopentui.so (W10a deep smoke 5/5). Zero glibc dependencies.
 EOF
 
 append_installed_size "$DEB_ROOT" "$DEB_ROOT/DEBIAN/control"
@@ -221,7 +229,7 @@ fi
 CFG_DIR="$(printf '%s' "${XDG_CONFIG_HOME:-$HOME/.config}/opencode")"
 case "${PKG_NAME:-$DPKG_MAINTSCRIPT_PACKAGE}" in
   exelyn1)
-    echo "EXELYN AGENT1 (v1 family) installed — coexists with v2 exelyn."
+    echo "EXELYN CLI v1 (v1 family) installed — coexists with v2 exelyn."
     # Feature detection FIRST (v12.2): `check` prints the detected state and
     # exits 0 when every skip condition is met — only then does isolate run,
     # and unsilenced so the operator sees detected-state and every action.
@@ -248,7 +256,7 @@ case "${PKG_NAME:-$DPKG_MAINTSCRIPT_PACKAGE}" in
     fi
     ;;
   exelyn)
-    echo "EXELYN AGENT v2 (mainline) installed — coexists with v1 exelyn1."
+    echo "EXELYN CLI v2 (mainline) installed — coexists with v1 exelyn1."
     ;;
 esac
 exit 0

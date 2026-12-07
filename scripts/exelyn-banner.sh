@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Print the EXELYN AGENT banner. Letters are bright; the shadow glyph (░) is dim.
+# Print the EXELYN CLI banner. Letters are bright; the shadow glyph (░) is dim.
 ART=$'\033[1;97m'
 SHD=$'\033[38;5;240m'
 RST=$'\033[0m'

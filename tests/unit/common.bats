@@ -15,13 +15,13 @@ teardown() {
 @test "log prints tagged message to stdout" {
 	run bash -c "source '$COMMON'; log 'hello world'"
 	[ "$status" -eq 0 ]
-	[ "$output" = "[exelyn-agent] hello world" ]
+	[ "$output" = "[exelyn-cli] hello world" ]
 }
 
 @test "fail prints ERROR message and exits 1" {
 	run bash -c "source '$COMMON'; fail 'boom'"
 	[ "$status" -eq 1 ]
-	[[ "$output" == *"[exelyn-agent] ERROR: boom"* ]]
+	[[ "$output" == *"[exelyn-cli] ERROR: boom"* ]]
 }
 
 @test "fail writes to stderr not stdout" {

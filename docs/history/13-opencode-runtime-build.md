@@ -1,4 +1,4 @@
-# 13 - EXELYN AGENT Runtime 构建流程
+# 13 - EXELYN CLI Runtime 构建流程
 
 
 > **历史快照，勿按此操作。** 现行文档见 [docs/README.md](../README.md)。
@@ -49,7 +49,7 @@ openat(AT_FDCWD, /data/data/, O_RDONLY|O_CLOEXEC|O_DIRECTORY) = -1 EACCES (Permi
 
 ## 完整构建流程
 
-### Step 1: 下载官方EXELYN AGENT二进制
+### Step 1: 下载官方EXELYN CLI二进制
 
 ```bash
 # 创建工作目录
@@ -78,13 +78,13 @@ cd ~/bun-termux-loader
 python3 build.py ~/work/package/bin/opencode --wrapper ./wrapper
 
 # 输出示例:
-# [+] Processing: opencode -> exelyn-agent
+# [+] Processing: opencode -> exelyn-cli
 # [+] Found 3 native lib reference(s): libopentui-erby6bxg.so, ...
 # [+] Success! Output size: 153.9 MB
 # [+]   Embedded 3 native lib(s) + shim
 
 # 验证产物
-file ~/work/package/bin/exelyn-agent
+file ~/work/package/bin/exelyn-cli
 # 输出: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), 
 #       dynamically linked, interpreter /system/bin/linker64, 
 #       for Android 24, built by NDK r29
@@ -94,11 +94,11 @@ file ~/work/package/bin/exelyn-agent
 
 ```bash
 # 测试版本
-~/work/package/bin/exelyn-agent --version
+~/work/package/bin/exelyn-cli --version
 # 输出: 1.2.10
 
 # 测试帮助
-~/work/package/bin/exelyn-agent --help | head -20
+~/work/package/bin/exelyn-cli --help | head -20
 ```
 
 ### Step 4: 放入构建系统
@@ -108,7 +108,7 @@ file ~/work/package/bin/exelyn-agent
 mkdir -p ~/termux.opencode.all/artifacts/opencode/runtime
 
 # 复制包装后的二进制
-cp ~/work/package/bin/exelyn-agent ~/termux.opencode.all/artifacts/opencode/runtime/exelyn-agent
+cp ~/work/package/bin/exelyn-cli ~/termux.opencode.all/artifacts/opencode/runtime/exelyn-cli
 
 # 执行staged构建
 cd ~/termux.opencode.all
@@ -145,7 +145,7 @@ ls -lh artifacts/opencode/pacman/
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    exelyn-agent 最终产物                      │
+│                    exelyn-cli 最终产物                      │
 ├─────────────────────────────────────────────────────────────────┤
 │ Bionic Wrapper (userspace exec)                                 │
 │   - 使用 mmap() 加载 glibc 的 ld-linux-aarch64.so.1             │
@@ -176,8 +176,8 @@ ls -lh artifacts/opencode/pacman/
 | 文件 | 路径 | 说明 |
 |------|------|------|
 | 官方二进制 | `~/work/package/bin/opencode` | npm下载的glibc版本 |
-| 包装后二进制 | `~/work/package/bin/exelyn-agent` | bun-termux-loader产物 |
-| runtime输入 | `artifacts/opencode/runtime/exelyn-agent` | 构建系统输入 |
+| 包装后二进制 | `~/work/package/bin/exelyn-cli` | bun-termux-loader产物 |
+| runtime输入 | `artifacts/opencode/runtime/exelyn-cli` | 构建系统输入 |
 | staged产物 | `artifacts/opencode/staged/prefix/lib/opencode/runtime/opencode` | 构建中间产物 |
 | DEB包 | `artifacts/opencode/deb/opencode_*.deb` | 最终DEB包 |
 | Pacman包 | `artifacts/opencode/pacman/opencode-*.pkg.tar.xz` | 最终Pacman包 |
@@ -188,19 +188,19 @@ ls -lh artifacts/opencode/pacman/
 
 ```bash
 # 1. 检查二进制属性
-file ~/work/package/bin/exelyn-agent
+file ~/work/package/bin/exelyn-cli
 # 期望: interpreter /system/bin/linker64, for Android 24, built by NDK r29
 
 # 2. 检查版本
-~/work/package/bin/exelyn-agent --version
+~/work/package/bin/exelyn-cli --version
 # 期望: 1.2.10
 
 # 3. 检查Bun标记
-tail -c 300 ~/work/package/bin/exelyn-agent | xxd | grep 'Bun!'
+tail -c 300 ~/work/package/bin/exelyn-cli | xxd | grep 'Bun!'
 # 期望: 看到 ---- Bun! ----
 
 # 4. 检查BUNWRAP1标记
-head -c 1000 ~/work/package/bin/exelyn-agent | xxd | grep 'BUNWRAP1'
+head -c 1000 ~/work/package/bin/exelyn-cli | xxd | grep 'BUNWRAP1'
 # 期望: 看到 BUNWRAP1
 
 # 5. 检查提取的runtime大小
@@ -360,7 +360,7 @@ opencode web --port 7600 --hostname 127.0.0.1
 
 ### local-plugins 方式（推荐用于 Termux）
 
-EXELYN AGENT 支持通过 `file://` URL 加载本地插件，这完全绕过了 npm 下载：
+EXELYN CLI 支持通过 `file://` URL 加载本地插件，这完全绕过了 npm 下载：
 
 ```json
 // ~/.config/opencode/opencode.json
@@ -445,7 +445,7 @@ print("Tools:", list(d.get("tools",{}).keys())[:10])
 
 ### 已验证工作
 
-- [x] EXELYN AGENT v1.2.10 Termux runtime
+- [x] EXELYN CLI v1.2.10 Termux runtime
 - [x] OMO插件加载
 - [x] Agents注册 (Sisyphus, Hephaestus, Prometheus等)
 - [x] MCPs连接 (websearch, context7, grep_app)

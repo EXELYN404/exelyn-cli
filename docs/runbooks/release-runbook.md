@@ -3,7 +3,7 @@
 
 > 状态：active ｜ 适用版本：全代
 
-> **适用**：exelyn-agent 滚动 Push tag 发布全流程（v1 `exelyn1*` 1.18.x + v2 `exelyn*` 2.0.x 双代）。
+> **适用**：exelyn-cli 滚动 Push tag 发布全流程（v1 `exelyn1*` 1.18.x + v2 `exelyn*` 2.0.x 双代）。
 > **来源**：`docs/ops-lessons-rc3.md`（2026-09-28 起 RC3/RC4/RC5 实战）、`docs/native-line-evolution.md`（2026-09-28 RC4 收口期）、`docs/make-maintainer.md`、`.omo/plans/termux-asset-update.md`（v12.x changelog + TL;DR）、`Makefile` help 段。
 > **事实基线（历史）**：RC5 = Push260930 已于 2026-10-01 **撤销**（标 prerelease + REVOKED banner，见 `docs/ops-lessons-rc3.md` §11）——**不要再把它当定版发布**；RC4 = Push260928（2026-09-29，96 资产存档）。当前批次一律以 `gh release list` 为准，本文不硬编码最新 tag。
 > **旁注**：实验机 10.254.129.10:8022 于 2026-09-30 快照离线，第 9 节双机验证待设备上线。
@@ -28,7 +28,7 @@ bun --version                                   # 底座 pin bun@1.4.0（1.4.2 �
 GIT_SSL_NO_VERIFY=1 GH_INSECURE=1 gh auth status
 
 # ④ 间隔检查（v11.3 纪律，2026-09-14 起：无论是否新版本先做）
-GIT_SSL_NO_VERIFY=1 GH_INSECURE=1 gh release list --repo EXELYN404/exelyn-agent --limit 1 --json publishedAt --jq '.[0].publishedAt'
+GIT_SSL_NO_VERIFY=1 GH_INSECURE=1 gh release list --repo EXELYN404/exelyn-cli --limit 1 --json publishedAt --jq '.[0].publishedAt'
 ```
 
 - `df_gate FAIL` 即停：先 `tools/maintain.sh --clear`（默认只出统计，`LAYERS=<层> CONFIRM=1` 才删）。
@@ -151,8 +151,8 @@ make maintain-upload TAG=Push260930 FAMILY=compressed DRY=1     # fleet 演练�
 tools/maintain.sh --upload --tag Push260930 --family compressed
 
 # 逐件直传（TL;DR 口径）
-gh release upload <TAG> packing/dpkg/<pkg>_<ver>_aarch64.deb            --repo EXELYN404/exelyn-agent --clobber
-gh release upload <TAG> packing/pacman/<pkg>-<ver>-<rel>-aarch64.pkg.tar.xz --repo EXELYN404/exelyn-agent --clobber
+gh release upload <TAG> packing/dpkg/<pkg>_<ver>_aarch64.deb            --repo EXELYN404/exelyn-cli --clobber
+gh release upload <TAG> packing/pacman/<pkg>-<ver>-<rel>-aarch64.pkg.tar.xz --repo EXELYN404/exelyn-cli --clobber
 
 # 回退（2026-09-24 v12.0）：gh 直传 fake-IP 断流（EOF）→ curl -K 配置文件 + --resolve 真 IP，逐资产 201
 #   curl --resolve uploads.github.com:443:<DoH 真IP> …（样例：.omo/evidence/exelyn-v2-port/rc2-rebuild/upload29-curl.sh）
@@ -160,7 +160,7 @@ gh release upload <TAG> packing/pacman/<pkg>-<ver>-<rel>-aarch64.pkg.tar.xz --re
 
 # 指纹链（v7.1）
 sha256sum <assets...> > SHA256SUMS.txt
-gh release upload <TAG> SHA256SUMS.txt --repo EXELYN404/exelyn-agent --clobber
+gh release upload <TAG> SHA256SUMS.txt --repo EXELYN404/exelyn-cli --clobber
 # ELF 资产上传前 xz -9（教义）：xz -9 -T0 artifacts/transplant/<v>/opencode-native-revived-upx
 
 # 新鲜度对账（发布门禁，RC1 12 stale 教训）：REST digest == 本地 sha256
@@ -174,7 +174,7 @@ bash .omo/evidence/exelyn-v2-port/rc2-rebuild/upload29-verify.sh
 
 ## 8. note 模板（Push260906 式 BUILD LOG + 双代家族表）
 
-双语教义定稿 2026-09-09，中文版正文 canonical（实例：io 仓 `wiki/exelyn-agent/zh_CN/release/Push260906.md`）：
+双语教义定稿 2026-09-09，中文版正文 canonical（实例：io 仓 `wiki/exelyn-cli/zh_CN/release/Push260906.md`）：
 
 1. GitHub release note = 英文版，第 2 行 `[中文版](<io 中文页 URL>)`；io 站 = 中文版，顶部回链 GitHub Release。frontmatter 仅 `title` / `lang`。
 2. **家族表按家族分行、只写包名/格式不写版本号**（v2 Native `exelyn_*` / v2 Wrapper `exelyn-wrapper_*` / v1 `exelyn1*` + upx），版本区间只出现在 BUILD LOG。
@@ -198,7 +198,7 @@ bash .omo/evidence/exelyn-v2-port/rc2-rebuild/upload29-verify.sh
   ⑤ 有 Install / Family matrix & coexistence / Verification / Links 四段；
   ⑥ 零 Contributors、零 `@user`。
   自检不过的典型症状：只有 Overview 一段英文、title 退化成纯 `Push<id>`、正文里出现「本批只有 v2」就顺手把 v1 行删掉。
-- 发布 note：`GIT_SSL_NO_VERIFY=1 GH_INSECURE=1 gh release edit <TAG> --repo EXELYN404/exelyn-agent --notes-file <file>`（不要 `--title`；zsh 特殊字符 title 走 `gh api --input JSON`）。
+- 发布 note：`GIT_SSL_NO_VERIFY=1 GH_INSECURE=1 gh release edit <TAG> --repo EXELYN404/exelyn-cli --notes-file <file>`（不要 `--title`；zsh 特殊字符 title 走 `gh api --input JSON`）。
 
 ## 9. 双机验证（本机 + 实验机）
 
@@ -228,12 +228,12 @@ TAG=Push$(date +%y%m%d)     # Makefile TAG ?= Push$(shell date +%y%m%d)
 
 # 软件源联动（上传后必做——--clobber 不触发任何下游）
 gh api -X POST repos/EXELYN404/exelyn404.github.io/dispatches -f event_type=site-rebuild
-curl -s "https://github.com/EXELYN404/exelyn-agent/releases/latest/download/Packages.gz" | zcat | grep -E '^Package:|^Version:'
+curl -s "https://github.com/EXELYN404/exelyn-cli/releases/latest/download/Packages.gz" | zcat | grep -E '^Package:|^Version:'
 
 # wiki release 索引（v11.1 纪律，2026-09-12）：每新增 Push 页必须同步中英 index.md
-#   wiki/exelyn-agent/zh_CN/release/index.md
-#   wiki/exelyn-agent/release/index.md
-#   新页：wiki/exelyn-agent/zh_CN/release/Push<tag>.md → https://exelyn404.github.io/wiki/exelyn-agent/zh_CN/release/Push<tag>.html
+#   wiki/exelyn-cli/zh_CN/release/index.md
+#   wiki/exelyn-cli/release/index.md
+#   新页：wiki/exelyn-cli/zh_CN/release/Push<tag>.md → https://exelyn404.github.io/wiki/exelyn-cli/zh_CN/release/Push<tag>.html
 
 # 推送路径：SSH 走 ssh.github.com:443（key ~/.ssh/id_ed25519_github）；workflow 文件改动必须 SSH（HTTPS 无 workflow scope 必败）
 git push https://github.com/EXELYN404/<repo>.git <branch>    # 普通 push 可走 HTTPS（先 gh auth setup-git）

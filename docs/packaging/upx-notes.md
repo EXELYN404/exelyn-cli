@@ -9,7 +9,7 @@ UPX 与 Bun 产物标记的兼容问题曾让 compressed 族一度被判死；�
 早期 `upx --best` 直接作用于 loader 包装件会报：
 
 ```text
-$ upx --best exelyn-agent
+$ upx --best exelyn-cli
 error: no embedded Bun runtime (missing BUNWRAP1)
 ```
 

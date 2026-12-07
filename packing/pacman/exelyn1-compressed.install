@@ -6,7 +6,7 @@
 MIGRATE_HOOK=0
 post_install() {
     echo ""
-    echo "EXELYN AGENT1 compressed variant installed (UPX-packed native bionic runtime)"
+    echo "EXELYN CLI v1 compressed variant installed (UPX-packed native bionic runtime)"
     echo "Usage: exelyn1 --version"
     echo "Runtime is UPX-packed: invoke via the exelyn1 launcher only (direct runtime exec cannot resolve libs under memfd)."
     echo "Scope: same runtime as the native mainline, UPX-packed for size."

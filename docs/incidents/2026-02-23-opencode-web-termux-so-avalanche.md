@@ -86,7 +86,7 @@ opencode web
 
 ## 六、相关参考（外部）
 
-- EXELYN AGENT Issue #8620（Termux/PRoot、OpenTUI、`/proc/self/fd` 相关回归）
+- EXELYN CLI Issue #8620（Termux/PRoot、OpenTUI、`/proc/self/fd` 相关回归）
   - https://github.com/anomalyco/opencode/issues/8620
 
 > 注：本文件用于“信息机”接入调试机的快速上下文，不替代正式 RCA。

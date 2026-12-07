@@ -77,7 +77,7 @@ Termux/Bionic 环境下，需要通过 loader 包装实现 glibc 兼容：
 ### 为什么 UPX 会失败
 
 ```
-$ upx --best exelyn-agent
+$ upx --best exelyn-cli
 ...
 error: no embedded Bun runtime (missing BUNWRAP1)
 ```

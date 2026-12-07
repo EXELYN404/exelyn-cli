@@ -26,7 +26,7 @@ set -e
 #      缓存迁移 / apt 移除 / strace 落点自检。
 #
 # 线上一键修复地址（EarlyEmergencyRelease0）:
-#   bash <(curl -sL https://github.com/EXELYN404/exelyn-agent/releases/download/EarlyEmergencyRelease0/init-pacmanV00fix20.sh)
+#   bash <(curl -sL https://github.com/EXELYN404/exelyn-cli/releases/download/EarlyEmergencyRelease0/init-pacmanV00fix20.sh)
 
 # 调试模式开关：1=开启调试输出，0=静默
 DEBUG=0

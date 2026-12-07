@@ -5,11 +5,11 @@
 **Branch:** working branch varies (`fix-tlsdesc-pipeline` at refresh time)
 
 ## OVERVIEW
-Termux-first EXELYN AGENT build/packaging workspace. Two generations coexist: v2 (`opencode*`, 2.0.x → 2.1.x) is the mainline, v1 (`opencode1*`, 1.18.x → 1.19.x) stays maintained. The v2 mainline is the **native bionic line**: B line compiles upstream source with android-bun (`scripts/build-bionic.sh`), A line revives the official ELF (`tools/transplant/`); both produce a zero-glibc Android binary. `opencode-wrapper` / `opencode1-wrapper` are glibc-loader appendix families, `*-compressed` are UPX variants, and `opencode-wrapper-standalone` is deprecated. Within one generation native / wrapper / compressed are mutually exclusive; v1 and v2 coexist. GitHub Actions workflows are diagnostic/handoff, not the final runtime release path.
+Termux-first EXELYN CLI build/packaging workspace. Two generations coexist: v2 (`opencode*`, 2.0.x → 2.1.x) is the mainline, v1 (`opencode1*`, 1.18.x → 1.19.x) stays maintained. The v2 mainline is the **native bionic line**: B line compiles upstream source with android-bun (`scripts/build-bionic.sh`), A line revives the official ELF (`tools/transplant/`); both produce a zero-glibc Android binary. `opencode-wrapper` / `opencode1-wrapper` are glibc-loader appendix families, `*-compressed` are UPX variants, and `opencode-wrapper-standalone` is deprecated. Within one generation native / wrapper / compressed are mutually exclusive; v1 and v2 coexist. GitHub Actions workflows are diagnostic/handoff, not the final runtime release path.
 
 ## STRUCTURE
 ```text
-exelyn-agent/
+exelyn-cli/
 ├── Makefile                    # top-level orchestration (family/batch/selfcheck/matrix; SHELL=bash)
 ├── scripts/                    # build, packaging, hooks, CI helpers (+ lib/ for testable guards/pins)
 ├── tools/                      # operator CLIs (transplant, fleet push, compressed-one, plugin manager)

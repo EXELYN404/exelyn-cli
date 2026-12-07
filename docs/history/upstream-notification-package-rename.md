@@ -9,7 +9,7 @@
 
 ## What Changed
 
-The `exelyn-agent` repository completed a package rename transition effective at Push 27/28:
+The `exelyn-cli` repository completed a package rename transition effective at Push 27/28:
 
 | Old Name | New Name | Line | Command Entry |
 |---|---|---|---|
@@ -26,7 +26,7 @@ The `exelyn-agent` repository completed a package rename transition effective at
 
 ## Impact on Downstream
 
-If your repository references package names from `exelyn-agent`:
+If your repository references package names from `exelyn-cli`:
 
 1. **Package name references**: Update any `opencode` (glibc) references to `opencode-wrapper`.
 2. **Build scripts**: `scripts/package/package_deb.sh` and `scripts/package/package_pacman.sh` now produce `opencode-wrapper` packages.

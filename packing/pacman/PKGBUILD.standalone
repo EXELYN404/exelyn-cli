@@ -4,7 +4,7 @@ pkgrel=1
 # Single frozen version for rollback only. Coexists with `exelyn` (native)
 # but mutually exclusive with `exelyn-wrapper` (both ship bin/exelyn-wrapper).
 # No Conflicts against literal `exelyn`.
-pkgdesc='EXELYN AGENT glibc standalone (frozen single-version rollback package)'
+pkgdesc='EXELYN CLI glibc standalone (frozen single-version rollback package)'
 arch=('aarch64')
 url='https://github.com/anomalyco/opencode'
 license=('MIT')

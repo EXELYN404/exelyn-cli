@@ -1438,7 +1438,7 @@ def main():
                     help="保留中间产物")
     ap.add_argument("--no-checksums", action="store_true",
                     help="结束后不把新资产 sha 并入 SHA256SUMS.txt")
-    ap.add_argument("--repo", default="EXELYN404/exelyn-agent",
+    ap.add_argument("--repo", default="EXELYN404/exelyn-cli",
                     help="节点上无 gh repo 上下文时的显式仓库")
     ap.add_argument("--source", choices=["auto", "inbox", "release"],
                     help="源包来源: auto=release 清单全集+本地逐版本缓存(缺则起跑时fetch), inbox=纯本地包目录, release=同 auto")

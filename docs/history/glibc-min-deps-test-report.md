@@ -1,13 +1,13 @@
-# Glibc Dependency Reduction Test Report (Termux / EXELYN AGENT)
+# Glibc Dependency Reduction Test Report (Termux / EXELYN CLI)
 
 
 > **历史快照，勿按此操作。** 现行文档见 [docs/README.md](../README.md)。
 
 ## Background
 
-EXELYN AGENT currently runs on Termux through a glibc-based runtime path. Historically, installing `opencode` through local DEB packaging pulled in `glibc-runner`, which cascaded into many glibc-related packages.
+EXELYN CLI currently runs on Termux through a glibc-based runtime path. Historically, installing `opencode` through local DEB packaging pulled in `glibc-runner`, which cascaded into many glibc-related packages.
 
-This test aimed to identify the **minimum package set required for EXELYN AGENT networking** while keeping the current glibc runtime path (no musl/proot migration).
+This test aimed to identify the **minimum package set required for EXELYN CLI networking** while keeping the current glibc runtime path (no musl/proot migration).
 
 ## Scope and Host
 
@@ -18,7 +18,7 @@ This test aimed to identify the **minimum package set required for EXELYN AGENT 
 - Supplementary checks used during staged verification:
   - `opencode --version`
 
-> **Important scope note**: This report validates a networking-oriented execution path. It does **not** prove all EXELYN AGENT features (TUI/web/plugins/PTY/file-watchers) work with the same reduced dependency set.
+> **Important scope note**: This report validates a networking-oriented execution path. It does **not** prove all EXELYN CLI features (TUI/web/plugins/PTY/file-watchers) work with the same reduced dependency set.
 
 ## Original State
 
@@ -26,7 +26,7 @@ Installing `opencode` (with `glibc-runner` as hard dependency) in a clean Termux
 
 ## Method
 
-Dependency subtraction was performed by forcibly removing packages step-by-step and re-running EXELYN AGENT checks:
+Dependency subtraction was performed by forcibly removing packages step-by-step and re-running EXELYN CLI checks:
 
 - package removal tools used:
   - `dpkg -r --force-depends ...`
@@ -35,7 +35,7 @@ Dependency subtraction was performed by forcibly removing packages step-by-step 
   - `opencode --version`
   - networking behavior target (`opencode run "hi"`) in the dedicated network-focused run
 
-Warnings and package-manager consistency breakage were tolerated during the experiment. The focus was only on whether the EXELYN AGENT functionality under test still worked.
+Warnings and package-manager consistency breakage were tolerated during the experiment. The focus was only on whether the EXELYN CLI functionality under test still worked.
 
 ## Results Summary
 
@@ -56,7 +56,7 @@ Warnings and package-manager consistency breakage were tolerated during the expe
 - `glibc`
 - `openssl-glibc`
 
-These two packages were sufficient for the tested EXELYN AGENT networking path to continue working.
+These two packages were sufficient for the tested EXELYN CLI networking path to continue working.
 
 ## Packages Confirmed Removable (for tested networking path)
 
@@ -78,7 +78,7 @@ The following were observed to be non-essential for the tested networking behavi
 - `zlib-glibc`
 - `glibc-repo`
 
-> This list means **"removable without breaking the tested path"**, not “safe to remove for every EXELYN AGENT feature or every glibc program”.
+> This list means **"removable without breaking the tested path"**, not “safe to remove for every EXELYN CLI feature or every glibc program”.
 
 ## Packaging Policy Decision (applied)
 

@@ -4,7 +4,7 @@
 ░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░
 ```
 
-# EXELYN AGENT
+# EXELYN CLI
 
 **Build native Android/Termux untuk agen coding opencode — dikemas ulang, di-rebrand, dan dipelihara oleh [EXELYN 404](https://github.com/EXELYN404).**
 
@@ -17,9 +17,9 @@ Versi **3.0.0** · Android 9+ (API 28) · aarch64 · MIT
 
 ---
 
-## Apa itu EXELYN AGENT?
+## Apa itu EXELYN CLI?
 
-EXELYN AGENT adalah **distribusi Termux** dari agen coding open-source [opencode](https://opencode.ai). Proyek ini menyediakan **binary native bionic (Android)** tanpa ketergantungan glibc, TUI terminal penuh, dan tata letak paket yang memungkinkan generasi mesin terbaru dan generasi lama hidup berdampingan di perangkat yang sama.
+EXELYN CLI adalah **distribusi Termux** dari agen coding open-source [opencode](https://opencode.ai). Proyek ini menyediakan **binary native bionic (Android)** tanpa ketergantungan glibc, TUI terminal penuh, dan tata letak paket yang memungkinkan generasi mesin terbaru dan generasi lama hidup berdampingan di perangkat yang sama.
 
 Ini adalah **proyek packaging dan distribusi**, bukan fork dari logika model agen. Mesinnya tetap kompatibel dengan upstream, jadi semua provider, model, plugin, dan kunci konfigurasi yang berjalan di opencode juga berjalan di sini.
 
@@ -31,17 +31,43 @@ Ini adalah **proyek packaging dan distribusi**, bukan fork dari logika model age
 
 ---
 
-![TUI EXELYN AGENT v2 di Termux](assets/screenshots/exelyn-agent-v2-tui.webp)
+![TUI EXELYN CLI v2 di Termux](assets/screenshots/exelyn-agent-v2-tui.webp)
 
-*Wordmark di build terbaru bertuliskan **EXELYN AGENT**; tangkapan layar ini dibuat sebelum perubahan wordmark.*
+*Wordmark di build terbaru bertuliskan **EXELYN CLI**; tangkapan layar ini dibuat sebelum perubahan wordmark.*
 
-> Wordmark **EXELYN AGENT** dikompilasi ke build sumber v2 (`make family-v2-native` / `family-v2-compressed`). Jalur v1 dan glibc-wrapper dihidupkan kembali dari binary upstream, jadi splash-nya masih bawaan upstream.
+> Wordmark **EXELYN CLI** dikompilasi ke build sumber v2 (`make family-v2-native` / `family-v2-compressed`). Jalur v1 dan glibc-wrapper dihidupkan kembali dari binary upstream, jadi splash-nya masih bawaan upstream.
 
 Tampilkan banner di terminal:
 
 ```bash
 bash scripts/exelyn-banner.sh
 ```
+
+---
+
+## Exelyn-0.7B (model on-device)
+
+Paket utama v2 menyertakan **Exelyn-0.7B**, model lokal ringan buatan **EXELYN 404** dari basis Qwen3-0.6B-Instruct dalam format **GGUF Q4_K_M** (~397 MB). Model berjalan di dalam Termux melalui `llama-server`; tanpa browser, aplikasi kedua, atau permintaan ke cloud.
+
+- **Selalu terdaftar di v2** — konfigurasi sistem di `/etc/opencode/opencode.json` mendaftarkan provider `exelyn-local` dan model `exelyn-0.7b`, jadi `/models` menampilkan **Exelyn-0.7B** bahkan sebelum server hidup.
+- **Mulai sesuai permintaan** — permintaan pertama ke Exelyn-0.7B menjalankan `llama-server` dan menunggu `/health`. Plugin mematikannya saat `exelyn` keluar agar RAM kembali.
+- **Unduh saat pertama dipakai** — bila Exelyn-0.7B adalah model default, `exelyn` mengunduh GGUF dengan progress bar sebelum TUI terbuka. Unduhan bisa dilanjutkan.
+- **Profil 2 GB** — `--ctx-size 2048`, `--threads 4`, `--n-predict 512`, `--jinja` untuk tool call, dan **mlock mati** agar Android bisa mengambil kembali halaman memori.
+
+Kontrol manual:
+
+```bash
+exelyn-local install   # pasang llama-cpp/curl + unduh GGUF
+exelyn-local start     # jalankan llama-server di 127.0.0.1:18080
+exelyn-local status    # path model, endpoint, status server
+exelyn-local stop      # lepaskan model dari RAM
+```
+
+Variabel lingkungan: `EXELYN_LOCAL_AUTOSTART=0|1|auto`, `EXELYN_MODEL_URL`, `EXELYN_MODEL_BYTES`, `EXELYN_MODEL_SHA256`, `EXELYN_LOCAL_CTX`, `EXELYN_LOCAL_THREADS`, `EXELYN_LOCAL_PORT`.
+
+> Paket v1 (`exelyn1*`) dan paket rollback standalone tidak menyertakan model atau konfigurasinya. Bila paket v2 terpasang berdampingan, `exelyn1` memakai manajer `exelyn-local` dan konfigurasi sistem yang sama.
+
+> Repositori resmi `Qwen/Qwen3-0.6B-GGUF` hanya menyediakan Q8_0. Unduhan Q4_K_M default memakai mirror `unsloth/Qwen3-0.6B-GGUF`; ganti dengan `EXELYN_MODEL_URL` bila file di-host sendiri.
 
 ---
 
@@ -77,10 +103,10 @@ Dalam satu generasi, pasang **tepat satu** dari native / wrapper / compressed. v
 
 ```bash
 # lihat batch terbaru
-gh release list -R EXELYN404/exelyn-agent -L 3
+gh release list -R EXELYN404/exelyn-cli -L 3
 
 # unduh deb aarch64 lalu pasang
-gh release download <TAG> -R EXELYN404/exelyn-agent \
+gh release download <TAG> -R EXELYN404/exelyn-cli \
   -p 'exelyn_*_aarch64.deb'
 dpkg -i exelyn_*_aarch64.deb
 ```
@@ -123,7 +149,7 @@ Lalu pilih model di `/models`. Model gratis ditandai **Free** di daftar (misalny
 
 ### Pakai API key sendiri
 
-EXELYN AGENT mendukung semua provider yang didukung opencode. Konfigurasikan di `~/.config/opencode/opencode.json`:
+EXELYN CLI mendukung semua provider yang didukung opencode. Konfigurasikan di `~/.config/opencode/opencode.json`:
 
 ```jsonc
 {
@@ -234,7 +260,7 @@ Referensi maintainer lengkap: [`docs/build/make-maintainer.md`](docs/build/make-
 
 ## Kompatibilitas upstream
 
-EXELYN AGENT sengaja mempertahankan **identifier upstream** berikut karena mesin bergantung padanya:
+EXELYN CLI sengaja mempertahankan **identifier upstream** berikut karena mesin bergantung padanya:
 
 | Identifier | Alasan dipertahankan |
 |---|---|
@@ -245,7 +271,7 @@ EXELYN AGENT sengaja mempertahankan **identifier upstream** berikut karena mesin
 | URL schema/config `opencode.ai` | Resolusi schema konfigurasi |
 | `github.com/anomalyco/opencode` | Source upstream yang dipakai pipeline build |
 
-Semua yang dimiliki proyek ini — nama repositori, dokumentasi, judul rilis, deskripsi paket, metadata maintainer, dan artwork — di-branding **EXELYN AGENT** oleh **EXELYN 404**.
+Semua yang dimiliki proyek ini — nama repositori, dokumentasi, judul rilis, deskripsi paket, metadata maintainer, dan artwork — di-branding **EXELYN CLI** oleh **EXELYN 404**.
 
 ---
 
@@ -261,6 +287,6 @@ Semua yang dimiliki proyek ini — nama repositori, dokumentasi, judul rilis, de
 
 Distribusi ini dirilis di bawah **MIT License** — lihat [`LICENSE`](LICENSE).
 
-Proyek ini mengemas [opencode](https://github.com/anomalyco/opencode), proyek open-source berlisensi MIT oleh Anomaly dan kontributornya. Semua notice copyright dan ketentuan lisensi upstream tetap berlaku. EXELYN AGENT hanya menambahkan lapisan build, packaging, dan distribusi Android/Termux.
+Proyek ini mengemas [opencode](https://github.com/anomalyco/opencode), proyek open-source berlisensi MIT oleh Anomaly dan kontributornya. Semua notice copyright dan ketentuan lisensi upstream tetap berlaku. EXELYN CLI hanya menambahkan lapisan build, packaging, dan distribusi Android/Termux.
 
 **Maintainer:** EXELYN 404 · <exelyn404@users.noreply.github.com>

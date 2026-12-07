@@ -1,4 +1,4 @@
-# Build Native Android EXELYN AGENT via transplant pipeline
+# Build Native Android EXELYN CLI via transplant pipeline
 #
 # Diagnostic/handoff workflow (attempt-based evidence, NOT a release path):
 #   1. npm pack opencode-linux-arm64@<ver>

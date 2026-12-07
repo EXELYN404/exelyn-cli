@@ -1,7 +1,7 @@
 pkgname=exelyn1-wrapper
 pkgver=1.2.10
 pkgrel=1
-pkgdesc='EXELYN AGENT for Termux from local staged prefix (v1 wrapper appendix; exelyn1-wrapper)'
+pkgdesc='EXELYN CLI for Termux from local staged prefix (v1 wrapper appendix; exelyn1-wrapper)'
 arch=('aarch64')
 url='https://github.com/anomalyco/opencode'
 license=('MIT')

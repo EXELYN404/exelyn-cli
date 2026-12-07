@@ -17,6 +17,6 @@ Use this index in prompts to recall the right doc and known fixes quickly.
 - `incidents/2026-02-23-opencode-web-termux-so-avalanche.md` — `.so` restart storm RCA and mitigation.
 
 ## Build / packaging (URL only)
-- DEB packaging: https://github.com/EXELYN404/exelyn-agent/blob/main/docs/20-packaging-deb.md
-- Pacman packaging: https://github.com/EXELYN404/exelyn-agent/blob/main/docs/21-packaging-pkg-tar-xz.md
-- Local production policy: https://github.com/EXELYN404/exelyn-agent/blob/main/docs/local-production.md
+- DEB packaging: https://github.com/EXELYN404/exelyn-cli/blob/main/docs/20-packaging-deb.md
+- Pacman packaging: https://github.com/EXELYN404/exelyn-cli/blob/main/docs/21-packaging-pkg-tar-xz.md
+- Local production policy: https://github.com/EXELYN404/exelyn-cli/blob/main/docs/local-production.md

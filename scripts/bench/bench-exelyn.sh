@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bench-exelyn.sh — EXELYN AGENT 启动性能基线基准脚本
+# bench-exelyn.sh — EXELYN CLI 启动性能基线基准脚本
 #
 # 用途:
 #   - 量化 opencode 启动时间（warm）+ 内存驻留（RSS/HWM）+ 可执行文件尺寸
@@ -130,7 +130,7 @@ rss8_kb="${rss8[0]:-0}"; hwm8_kb="${rss8[1]:-0}"
 
 # ── 汇总 ────────────────────────────────────────────────────────────────────
 echo
-echo "═══ EXELYN AGENT 启动基线 ═══════════════════════════════════"
+echo "═══ EXELYN CLI 启动基线 ═══════════════════════════════════"
 echo "设备: $ARCH / API $ANDROID_API / storage_class=$DEVICE_CLASS"
 echo "runtime: $RUNTIME ($BIN_SIZE bytes)"
 echo "启动时间 (${RUNS}次): first=${first_t}ms  min=${min_t}ms  median=${med_t}ms  avg=${avg_t}ms"

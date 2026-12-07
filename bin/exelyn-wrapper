@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# bin/exelyn-wrapper — EXELYN AGENT glibc standalone launcher for Termux
+# bin/exelyn-wrapper — EXELYN CLI glibc standalone launcher for Termux
 # Frozen single-version rollback package. Independent state/lock dir to avoid
 # clashing with the glibc mainline (exelyn) or native (exelyn) packages.
 # Command entry: exelyn-wrapper. Runtime: usr/lib/opencode-wrapper/runtime/opencode.
@@ -7,6 +7,8 @@ set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OPENCODE_RUNTIME="$SELF_DIR/../lib/opencode-wrapper/runtime/opencode"
+P="${PREFIX:-/data/data/com.termux/files/usr}"
+LOCAL_MGR="$P/bin/exelyn-local"
 
 cleanup_tty_full() {
 	if [ -t 1 ]; then
@@ -39,6 +41,14 @@ export OPENCODE_DISABLE_DEFAULT_PLUGINS
 if [[ ! -x "$OPENCODE_RUNTIME" ]]; then
 	echo "exelyn-wrapper: runtime not found" >&2
 	exit 1
+fi
+
+cleanup_local() {
+	[ -x "$LOCAL_MGR" ] && "$LOCAL_MGR" stop --quiet >/dev/null 2>&1 || true
+}
+if [ -x "$LOCAL_MGR" ] && [ "${EXELYN_LOCAL_AUTOSTART:-auto}" != "0" ]; then
+	"$LOCAL_MGR" prepare || true
+	trap 'cleanup_local' EXIT
 fi
 
 if "$OPENCODE_RUNTIME" "$@"; then

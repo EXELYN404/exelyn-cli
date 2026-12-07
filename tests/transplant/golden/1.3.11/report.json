@@ -50,10 +50,10 @@
       "warnings": [
         "patch guysoft-1-undici-case: no hit for '__reExport(exports_Undici, undici)'; skipped"
       ],
-      "config": "/data/data/com.termux/files/home/develop/exelyn-agent/tools/transplant/config/patches.json"
+      "config": "/data/data/com.termux/files/home/develop/exelyn-cli/tools/transplant/config/patches.json"
     },
     "assemble": {
-      "bun": "/data/data/com.termux/files/home/develop/exelyn-agent/artifacts/transplant/android-bun/bun",
+      "bun": "/data/data/com.termux/files/home/develop/exelyn-cli/artifacts/transplant/android-bun/bun",
       "bun_size": 89796776,
       "graph_size": 62207748,
       "file_size": 152004532,

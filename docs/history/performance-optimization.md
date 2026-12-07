@@ -1,4 +1,4 @@
-# EXELYN AGENT Termux 性能优化路线图
+# EXELYN CLI Termux 性能优化路线图
 
 
 > **历史快照，勿按此操作。** 现行文档见 [docs/README.md](../README.md)。
@@ -12,9 +12,9 @@
 
 ## 1. 上游核查结论
 
-### 1.1 guysoft/exelyn-agent 与本项目的本质区别
+### 1.1 guysoft/exelyn-cli 与本项目的本质区别
 
-| 维度 | guysoft/exelyn-agent | 本项目 (EXELYN404/exelyn-agent) |
+| 维度 | guysoft/exelyn-cli | 本项目 (EXELYN404/exelyn-cli) |
 |---|---|---|
 | 路线 | **原生 Bionic** | **wrapper 包装 glibc** |
 | 启动机制 | kernel `execve` 单文件（Module graph 拼接在 Bun 后） | userland exec 借 glibc ld.so 二次加载 |

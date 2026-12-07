@@ -97,7 +97,7 @@
 ls ~/.codebuddy/projects/<proj>/memory/ 2>/dev/null
 grep -rli 'upx\|compress\|压制' ~/.codebuddy/ 2>/dev/null
 
-# EXELYN AGENT 记忆
+# EXELYN CLI 记忆
 ls ~/.opencode/memory/  # governance-log.jsonl / skills/
 grep -i 'upx\|compress' ~/.opencode/memory/governance-log.jsonl 2>/dev/null
 

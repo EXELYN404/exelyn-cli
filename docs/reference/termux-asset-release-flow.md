@@ -4,7 +4,7 @@
 > 状态：snapshot ｜ 适用版本：2026-09 快照
 
 > **快照说明（2026-09，已实体化入仓）**：本文原为仓外 symlink，是四仓资产发布流程的历史快照。
-> exelyn-agent 的打包线此后已切到原生 bionic（native/compressed 族），本文中 "bun-termux-loader"
+> exelyn-cli 的打包线此后已切到原生 bionic（native/compressed 族），本文中 "bun-termux-loader"
 > 的描述只适用于 wrapper 附录线；现行流程见 `docs/make-maintainer.md` 与 `docs/handover/release-runbook.md`。
 
 > 管理四个 Termux AI 工具仓库的二进制获取、包装、打包、发布的完整流程。
@@ -16,7 +16,7 @@
 
 | 仓库 | 本地路径 | 上游来源 | 二进制名 | 包装方式 | 包名 |
 |------|---------|---------|---------|----------|------|
-| **exelyn-agent** | `~/develop/exelyn-agent` | npm `opencode-linux-arm64` | `opencode` | bun-termux-loader | `opencode` |
+| **exelyn-cli** | `~/develop/exelyn-cli` | npm `opencode-linux-arm64` | `opencode` | bun-termux-loader | `opencode` |
 | **MiMoCode-Termux** | `~/develop/MiMoCode-Termux` | GitHub Releases `XiaomiMiMo/MiMo-Code` | `mimo` | bun-termux-loader | `mimocode` |
 | **freebuff-termux** | `~/develop/freebuff-termux` | npm `freebuff` + GitHub `CodebuffAI/codebuff-community` | `freebuff` | C wrapper + patchelf | `freebuff` |
 | **codebuff-termux** | `~/develop/codebuff-termux` | npm `codebuff` + GitHub `CodebuffAI/codebuff-community` | `codebuff` | C wrapper + patchelf | `codebuff` |
@@ -24,7 +24,7 @@
 ### 1.1 仓库 GitHub URL
 
 ```
-https://github.com/EXELYN404/exelyn-agent
+https://github.com/EXELYN404/exelyn-cli
 https://github.com/EXELYN404/MiMoCode-Termux
 https://github.com/EXELYN404/freebuff-termux
 https://github.com/EXELYN404/codebuff-termux
@@ -61,7 +61,7 @@ Codebuff:  https://github.com/CodebuffAI/codebuff-community
 
 ## 3. 阶段一：获取 Runtime 二进制
 
-### 3.1 exelyn-agent / MiMoCode-Termux（bun-termux-loader 路线）
+### 3.1 exelyn-cli / MiMoCode-Termux（bun-termux-loader 路线）
 
 ```
 produce-local.sh
@@ -123,7 +123,7 @@ produce-local.sh
 
 ## 4. 阶段二：Staging（布局到 staged prefix）
 
-### 4.1 exelyn-agent / MiMoCode-Termux
+### 4.1 exelyn-cli / MiMoCode-Termux
 
 ```tree
 artifacts/staged/prefix/
@@ -192,7 +192,7 @@ packaging/
 | 参数 | opencode | MiMoCode | freebuff | codebuff |
 |------|----------|----------|----------|----------|
 | `Package:` | opencode | mimocode | freebuff | codebuff |
-| `Description:` | EXELYN AGENT AI | MiMoCode AI | Freebuff AI | Codebuff AI |
+| `Description:` | EXELYN CLI AI | MiMoCode AI | Freebuff AI | Codebuff AI |
 | `Depends:` | bash, ncurses | bash, ncurses | bash, glibc, openssl-glibc | bash, glibc, openssl-glibc |
 | 检测 launcher | `bin/opencode` | `bin/mimo` | `bin/freebuff` | `bin/codebuff` |
 | postinst 消息 | opencode --version | mimo --version | freebuff --version | codebuff --version |
@@ -241,7 +241,7 @@ release-upload:
 
 | 参数 | opencode | MiMoCode | freebuff | codebuff |
 |------|----------|----------|----------|----------|
-| `REPO` | `EXELYN404/exelyn-agent` | `EXELYN404/MiMoCode-Termux` | `EXELYN404/freebuff-termux` | `EXELYN404/codebuff-termux` |
+| `REPO` | `EXELYN404/exelyn-cli` | `EXELYN404/MiMoCode-Termux` | `EXELYN404/freebuff-termux` | `EXELYN404/codebuff-termux` |
 | 临时目录 | `/tmp/oc-release-*` | `/tmp/mc-release-*` | `/tmp/fb-release-*` | `/tmp/cb-release-*` |
 | DEB 匹配 | `opencode_*.deb` | `mimocode_*.deb` | `freebuff_*.deb` | `codebuff_*.deb` |
 | Pacman 匹配 | `opencode-*.pkg.*` | `mimocode-*.pkg.*` | `freebuff-*.pkg.*` | `codebuff-*.pkg.*` |
@@ -347,14 +347,14 @@ Latest: v<最新版本>
 
 | 仓库 | 最新版本 | 最新 Push Tag |
 |------|:-------:|:------------:|
-| exelyn-agent | v2 `2.1.4` / v1 `1.19.4` | `Push261026` |
+| exelyn-cli | v2 `2.1.4` / v1 `1.19.4` | `Push261026` |
 | MiMoCode-Termux | `0.1.13`（wrapper `0.1.15`） | `Push260912` |
 | freebuff-termux | `0.2.29` | `Push260914` |
 | codebuff-termux | `1.0.688` | `Push260911` |
 | codegraph-termux | `1.6.0` | `Push260803` |
 
 版本取自统一 pacman 索引 `exelyn404.db`（随最新批次发布）；tag 取自 `gh api
-repos/<owner>/<repo>/releases?per_page=1`。exelyn-agent 的双代版本口径：
+repos/<owner>/<repo>/releases?per_page=1`。exelyn-cli 的双代版本口径：
 v2 = `opencode`，v1 = `opencode1`，两者独立跟踪、可共存安装。
 
 ---

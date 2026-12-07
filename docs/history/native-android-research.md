@@ -11,7 +11,7 @@
 
 Bun v1.3.14 (released 2026-05-13) adds **native Android builds** — Bionic-linked ARM64 binaries
 that run directly on Android without glibc, wrappers, or shims. This doc evaluates the viability
-of using this binary as the EXELYN AGENT runtime on Termux.
+of using this binary as the EXELYN CLI runtime on Termux.
 
 ## Key Findings
 
@@ -42,9 +42,9 @@ of using this binary as the EXELYN AGENT runtime on Termux.
   - No workaround found (`--cwd` doesn't help)
 
 - **Simple runtime swap doesn't produce working compiled app**
-  - The resulting binary runs as `bun` interpreter, not as EXELYN AGENT
+  - The resulting binary runs as `bun` interpreter, not as EXELYN CLI
   - Shows `bun --version` (1.3.14) instead of `opencode --version` (1.15.0)
-  - Shows `bun --help` instead of EXELYN AGENT help
+  - Shows `bun --help` instead of EXELYN CLI help
 
 - **Compiled-app entry code is NOT present in Android Bun binary**
   - The `bun` binary from GitHub release is the interpreter runtime only
@@ -95,7 +95,7 @@ Without this ELF entry point modification, the binary always acts as the Bun int
 ### Approach C: Cross-Compile on Linux (VIABLE)
 - Use GitHub Actions (Linux) to produce compiled binaries
 - Download Android Bun as the build environment
-- Run `bun build --compile EXELYN AGENTSource` on Linux
+- Run `bun build --compile EXELYN CLISource` on Linux
 - The output embeds the correct entry point
 - Use bun-termux-loader wrapping for final Android binary (current flow)
 - **Verdict**: Only viable path; implements existing flow + simpler artifact distribution

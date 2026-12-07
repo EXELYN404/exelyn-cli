@@ -126,7 +126,7 @@ echo "     对照件 2.0.18(RC4 已实证) 同样 DELTA=0, 故非本 fleet 编�
 echo "verdict=$VERDICT"
 echo "SMOKE_${TAG}_$VERDICT"
 
-gzip -c "$W/ts" > "/data/data/com.termux/files/home/develop/exelyn-agent/.omo/evidence/a2-v1-effect-rebuild/task-3-capture-$TAG.tsv.gz" 2>/dev/null
-cp "$W/v1.txt" "/data/data/com.termux/files/home/develop/exelyn-agent/.omo/evidence/a2-v1-effect-rebuild/fleet-v2-screen-$TAG.before.txt" 2>/dev/null
-cp "$W/v2.txt" "/data/data/com.termux/files/home/develop/exelyn-agent/.omo/evidence/a2-v1-effect-rebuild/fleet-v2-screen-$TAG.after.txt" 2>/dev/null
+gzip -c "$W/ts" > "/data/data/com.termux/files/home/develop/exelyn-cli/.omo/evidence/a2-v1-effect-rebuild/task-3-capture-$TAG.tsv.gz" 2>/dev/null
+cp "$W/v1.txt" "/data/data/com.termux/files/home/develop/exelyn-cli/.omo/evidence/a2-v1-effect-rebuild/fleet-v2-screen-$TAG.before.txt" 2>/dev/null
+cp "$W/v2.txt" "/data/data/com.termux/files/home/develop/exelyn-cli/.omo/evidence/a2-v1-effect-rebuild/fleet-v2-screen-$TAG.after.txt" 2>/dev/null
 rm -rf "$W"

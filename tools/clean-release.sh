@@ -3,7 +3,7 @@
 # Usage: ./tools/clean-release.sh --tag Push260912 [--dry-run] [--confirm]
 set -uo pipefail
 
-TAG="" DRY=0 CONFIRM=0 REPO_SLUG="EXELYN404/exelyn-agent"
+TAG="" DRY=0 CONFIRM=0 REPO_SLUG="EXELYN404/exelyn-cli"
 
 while [ $# -gt 0 ]; do
     case "$1" in

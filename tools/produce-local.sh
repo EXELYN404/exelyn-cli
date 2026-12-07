@@ -1,11 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# tools/produce-local.sh — Build EXELYN AGENT for Termux
+# tools/produce-local.sh — Build EXELYN CLI for Termux
 # Downloads from npm + wraps with bun-termux-loader
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNTIME_DIR="$ROOT_DIR/artifacts/opencode/runtime"
-OPENCODE_OUT="$RUNTIME_DIR/exelyn-agent"
+OPENCODE_OUT="$RUNTIME_DIR/exelyn-cli"
 INPUT_VER="${1:-}"
 
 log() { printf '[produce] %s\n' "$*" >&2; }
@@ -34,7 +34,7 @@ fi
 [[ -n "$INPUT_VER" ]] || die "no version specified"
 VER="$INPUT_VER"
 
-CACHE_DIR="${CACHE_DIR:-$HOME/.cache/exelyn-agent}"
+CACHE_DIR="${CACHE_DIR:-$HOME/.cache/exelyn-cli}"
 LOADER_DIR="/data/data/com.termux/files/home/bun-termux-loader"
 EXTRACT="${TMPDIR:-$PREFIX/tmp}/produce-$$"
 mkdir -p "$RUNTIME_DIR" "$CACHE_DIR" "$EXTRACT"

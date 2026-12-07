@@ -1,8 +1,8 @@
-# PKGBUILD for EXELYN AGENT on Termux
+# PKGBUILD for EXELYN CLI on Termux
 pkgname=exelyn-wrapper
 pkgver=1.1.65
 pkgrel=8
-pkgdesc='EXELYN AGENT for Termux (glibc appendix, exelyn-wrapper; alternative: exelyn-native stable mainline since 27/28)'
+pkgdesc='EXELYN CLI for Termux (glibc appendix, exelyn-wrapper; alternative: exelyn-native stable mainline since 27/28)'
 arch=('aarch64')
 url='https://github.com/anomalyco/opencode'
 license=('MIT')
@@ -28,25 +28,25 @@ _opencode_runtime="${OPENCODE_RUNTIME:-${PWD}/../../runtime/opencode}"
 _builddir="${BUILD_DIR:-${PWD}/../../build}"
 
 prepare() {
-    msg "Preparing EXELYN AGENT build..."
+    msg "Preparing EXELYN CLI build..."
     
     # Create build directory
     mkdir -p "$_builddir"
     
     # Check for source and runtime
     if [[ ! -d "$_opencode_source" ]]; then
-        warning "EXELYN AGENT source not found at $_opencode_source"
+        warning "EXELYN CLI source not found at $_opencode_source"
         warning "Set OPENCODE_SOURCE environment variable or clone sources to sources/opencode/"
     fi
     
     if [[ ! -f "$_opencode_runtime" ]]; then
-        warning "EXELYN AGENT runtime not found at $_opencode_runtime"
+        warning "EXELYN CLI runtime not found at $_opencode_runtime"
         warning "Set OPENCODE_RUNTIME environment variable or build runtime first"
     fi
 }
 
 build() {
-    msg "Building EXELYN AGENT staged prefix..."
+    msg "Building EXELYN CLI staged prefix..."
     
     local prefix="${PREFIX:-/data/data/com.termux/files/usr}"
     mkdir -p "$pkgdir$prefix/lib/opencode/runtime"
@@ -75,7 +75,7 @@ build() {
         warning "Runtime not found - creating placeholder"
         cat > "$pkgdir$prefix/lib/opencode/runtime/opencode" <<'PLACEHOLDER'
 #!/data/data/com.termux/files/usr/bin/bash
-echo "EXELYN AGENT runtime not installed. Please set OPENCODE_RUNTIME or build runtime."
+echo "EXELYN CLI runtime not installed. Please set OPENCODE_RUNTIME or build runtime."
 exit 1
 PLACEHOLDER
         chmod 755 "$pkgdir$prefix/lib/opencode/runtime/opencode"
@@ -136,7 +136,7 @@ package() {
 
 post_install() {
     echo ""
-    echo "EXELYN AGENT for Termux installed!"
+    echo "EXELYN CLI for Termux installed!"
     echo "Usage: exelyn"
     echo ""
 }

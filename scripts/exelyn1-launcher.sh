@@ -88,6 +88,15 @@ for _a in "$@"; do
 	_oc_args+=("$_a")
 done
 
+# Exelyn-0.7B: download on first run when it is the configured default, and
+# stop llama-server when this process exits. The plugin starts the server on
+# the first request; prepare only removes the download wait from the TUI.
+if [ "${_oc_meta:-0}" != 1 ] && [ -x "$P/bin/exelyn-local" ] && [ "${EXELYN_LOCAL_AUTOSTART:-auto}" != "0" ]; then
+        "$P/bin/exelyn-local" prepare || true
+        _exelyn_local_cleanup() { "$P/bin/exelyn-local" stop --quiet >/dev/null 2>&1 || true; }
+        trap '_exelyn_local_cleanup' EXIT
+fi
+
 # ── no legacy-kernel degradation (policy 2026-10-30) ─────────────────────────
 # The launcher used to detect kernel < 4 and swap the TUI for `serve`, first for
 # every runtime >= 1.18.35 and later with a per-line version threshold. Both are
@@ -153,5 +162,8 @@ if [ "$_oc_is_tui" -eq 1 ] && _oc_err="$(mktemp "${TMPDIR:-/tmp}/opencode-crash-
 	rm -f "$_oc_err" 2>/dev/null || true
 	exit "$_oc_rc"
 fi
-# CLI subcommands / meta flags / trap-infrastructure failure: previous exec path
-exec "$OC_RT" ${_oc_args[@]+"${_oc_args[@]}"}
+# CLI subcommands / meta flags / trap-infrastructure failure: run in the
+# foreground so the EXIT trap can stop the local model before returning.
+_oc_rc=0
+"$OC_RT" ${_oc_args[@]+"${_oc_args[@]}"} || _oc_rc=$?
+exit "$_oc_rc"

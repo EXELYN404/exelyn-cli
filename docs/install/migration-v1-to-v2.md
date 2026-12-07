@@ -37,7 +37,7 @@ pacman -Syu exelyn
 
 ```bash
 # 下载 v2 native 包
-curl -LO https://github.com/EXELYN404/exelyn-agent/releases/download/Push260921/exelyn_2.0.0_aarch64.deb
+curl -LO https://github.com/EXELYN404/exelyn-cli/releases/download/Push260921/exelyn_2.0.0_aarch64.deb
 
 # 安装（会自动替换 v1）
 dpkg -i exelyn_2.0.0_aarch64.deb
@@ -47,7 +47,7 @@ dpkg -i exelyn_2.0.0_aarch64.deb
 
 ```bash
 # 下载 v1 native 包
-curl -LO https://github.com/EXELYN404/exelyn-agent/releases/download/Push260912/exelyn_1.18.31_aarch64.deb
+curl -LO https://github.com/EXELYN404/exelyn-cli/releases/download/Push260912/exelyn_1.18.31_aarch64.deb
 
 # 强制安装（覆盖 v2）
 dpkg -i --force-all exelyn_1.18.31_aarch64.deb

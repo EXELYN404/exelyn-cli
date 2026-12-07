@@ -20,7 +20,7 @@
 | 00 | [Scope and Target](./00-scope-and-target.md) | 项目范围与目标（本文档） |
 | 01 | [Environment Baseline](./01-env-baseline-termux.md) | Termux 环境基线 |
 | 10 | Bun Build Plan（未留档） | Bun 构建计划与 loader 集成 |
-| 11 | [EXELYN AGENT Build Plan](./11-opencode-build-plan.md) | EXELYN AGENT 构建计划与运行时模式 |
+| 11 | [EXELYN CLI Build Plan](./11-opencode-build-plan.md) | EXELYN CLI 构建计划与运行时模式 |
 | 12 | [Bun Executable Structure](../build/bun-executable-structure.md) | Bun 可执行文件结构与兼容性 |
 | 20 | [Packaging deb](../packaging/packaging-deb.md) | Debian 打包流程 |
 | 21 | [Packaging pkg.tar.xz](../packaging/packaging-pacman.md) | Pacman 打包流程 |
@@ -63,7 +63,7 @@ bun build --compile 产物
    可在 Termux 直接运行
 ```
 
-### EXELYN AGENT 运行模式
+### EXELYN CLI 运行模式
 
 | 模式 | 依赖外部 bun | 体积 |
 |------|-------------|------|
@@ -129,7 +129,7 @@ project/
 │  └─ pacman/                     # Pacman 打包暂存
 ├─ sources/
 │  ├─ bun/repo                    # Bun 源码
-│  └─ opencode/repo               # EXELYN AGENT 源码
+│  └─ opencode/repo               # EXELYN CLI 源码
 └─ artifacts/
    ├─ bun/
    │  ├─ staged/                  # staged 产物

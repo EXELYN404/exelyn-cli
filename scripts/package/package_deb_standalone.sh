@@ -6,6 +6,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/scripts/package/lib.sh"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 STAGED_PREFIX="${STAGED_PREFIX:-$ROOT_DIR/artifacts/staged/prefix-standalone}"
 MAINTAINER="${MAINTAINER:-EXELYN 404 <exelyn404@users.noreply.github.com>}"

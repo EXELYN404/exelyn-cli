@@ -1,9 +1,9 @@
-# PKGBUILD for EXELYN AGENT Native (transplant revival line) on Termux
+# PKGBUILD for EXELYN CLI Native (transplant revival line) on Termux
 # Built via scripts/package/package_pacman_native.sh (pkgver/pkgrel rewritten there).
 pkgname=exelyn
 pkgver=0.0.0
 pkgrel=1
-pkgdesc='EXELYN AGENT native Android runtime for Termux (stable mainline since 27/28, full TUI; glibc appendix is opencode-wrapper)'
+pkgdesc='EXELYN CLI native Android runtime for Termux (stable mainline since 27/28, full TUI; glibc appendix is opencode-wrapper)'
 arch=('aarch64')
 url='https://github.com/anomalyco/opencode'
 license=('MIT')
@@ -62,7 +62,19 @@ package() {
             msg "Packaged .grafted marker -> usr/lib/opencode1/runtime/"
         fi
     else
-        install -m755 "$OPENCODE_NATIVE_BIN" "$pkgdir/data/data/com.termux/files/usr/bin/$OPENCODE_BIN_NAME"
+        # v2 native: launcher entry point + hidden ELF beside it, so the local
+        # model lifecycle runs and DT_RUNPATH $ORIGIN/../lib/opencode stays valid.
+        install -m755 "$OPENCODE_NATIVE_BIN" "$pkgdir/data/data/com.termux/files/usr/bin/.$OPENCODE_BIN_NAME-bin"
+        install -D -m755 "$REPO_ROOT/scripts/exelyn-launcher.sh" "$pkgdir/data/data/com.termux/files/usr/bin/$OPENCODE_BIN_NAME"
+    fi
+
+    if [[ "$OPENCODE_BIN_NAME" == "exelyn" ]]; then
+        # Exelyn-0.7B: runtime manager, system config, prompt and on-demand plugin.
+        install -D -m755 "$REPO_ROOT/scripts/exelyn-local.sh" "$pkgdir/data/data/com.termux/files/usr/bin/exelyn-local"
+        install -D -m644 "$REPO_ROOT/packing/opencode/opencode.json" "$pkgdir/data/data/com.termux/files/usr/etc/opencode/opencode.json"
+        install -D -m644 "$REPO_ROOT/packing/opencode/plugin/exelyn-local.js" "$pkgdir/data/data/com.termux/files/usr/etc/opencode/plugin/exelyn-local.js"
+        install -D -m644 "$REPO_ROOT/packing/opencode/plugin/package.json" "$pkgdir/data/data/com.termux/files/usr/etc/opencode/plugin/package.json"
+        install -D -m644 "$REPO_ROOT/packing/opencode/prompts/exelyn-0.7b.md" "$pkgdir/data/data/com.termux/files/usr/share/exelyn/prompts/exelyn-0.7b.md"
     fi
 
     # Legacy command compatibility: keep the historical entry as a symlink.

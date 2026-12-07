@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply EXELYN AGENT branding to an upstream opencode source tree.
+"""Apply EXELYN CLI branding to an upstream opencode source tree.
 
 Idempotent: safe to run on every build, including a tree that was already
 branded. Only touches user-facing TUI strings and the wordmark; provider IDs,
@@ -45,22 +45,22 @@ REPLACEMENTS: list[tuple[str, str, str]] = [
      "Run `exelyn service set hostname 0.0.0.0`"),
     ("packages/tui/src/component/dialog-update.tsx",
      "Restart closes OpenCode, then run opencode to use the new version.",
-     "Restart closes EXELYN AGENT, then run exelyn to use the new version."),
+     "Restart closes EXELYN CLI, then run exelyn to use the new version."),
     ("packages/tui/src/app.tsx",
      'setTerminalTitle(renderer, "OpenCode")',
-     'setTerminalTitle(renderer, "EXELYN AGENT")'),
+     'setTerminalTitle(renderer, "EXELYN CLI")'),
     ("packages/tui/src/app.tsx",
      'title: "Update OpenCode"',
-     'title: "Update EXELYN AGENT"'),
+     'title: "Update EXELYN CLI"'),
     ("packages/tui/src/mini/footer.prompt.tsx",
      'description: "close OpenCode"',
-     'description: "close EXELYN AGENT"'),
+     'description: "close EXELYN CLI"'),
     ("packages/tui/src/util/error-details.ts",
      "Investigate why this OpenCode component failed",
-     "Investigate why this EXELYN AGENT component failed"),
+     "Investigate why this EXELYN CLI component failed"),
     ("packages/tui/src/util/error-details.ts",
      "global OpenCode configuration",
-     "global EXELYN AGENT configuration"),
+     "global EXELYN CLI configuration"),
     ("packages/tui/src/component/logo.tsx",
      "dimensions().width < 44",
      "dimensions().width < 56"),

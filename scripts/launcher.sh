@@ -1,9 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# scripts/launcher.sh — EXELYN AGENT launcher for Termux
+# scripts/launcher.sh — EXELYN CLI launcher for Termux
 set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OPENCODE_RUNTIME="$SELF_DIR/../lib/opencode/runtime/opencode"
+P="${PREFIX:-/data/data/com.termux/files/usr}"
+LOCAL_MGR="$P/bin/exelyn-local"
 
 cleanup_tty_full() {
 	if [ -t 1 ]; then
@@ -35,6 +37,14 @@ export OPENCODE_DISABLE_DEFAULT_PLUGINS
 if [[ ! -x "$OPENCODE_RUNTIME" ]]; then
 	echo "opencode: runtime not found" >&2
 	exit 1
+fi
+
+cleanup_local() {
+	[ -x "$LOCAL_MGR" ] && "$LOCAL_MGR" stop --quiet >/dev/null 2>&1 || true
+}
+if [ -x "$LOCAL_MGR" ] && [ "${EXELYN_LOCAL_AUTOSTART:-auto}" != "0" ]; then
+	"$LOCAL_MGR" prepare || true
+	trap 'cleanup_local' EXIT
 fi
 
 if "$OPENCODE_RUNTIME" "$@"; then

@@ -1,4 +1,4 @@
-# EXELYN AGENT Docs
+# EXELYN CLI Docs
 
 > 状态：active ｜ 适用版本：v1 1.18.x–1.19.x / v2 2.0.x–2.1.x
 
@@ -92,21 +92,21 @@
 |---|---|---|---|
 | [00 - Scope and Target](history/00-scope-and-target.md) | historical | — | 2026-10-24 |
 | [01 - Environment Baseline (Termux)](history/01-env-baseline-termux.md) | historical | — | 2026-10-24 |
-| [11 - EXELYN AGENT Build Plan](history/11-exelyn-build-plan.md) | historical | — | 2026-10-24 |
-| [13 - EXELYN AGENT Runtime 构建流程](history/13-exelyn-runtime-build.md) | historical | — | 2026-10-24 |
+| [11 - EXELYN CLI Build Plan](history/11-exelyn-build-plan.md) | historical | — | 2026-10-24 |
+| [13 - EXELYN CLI Runtime 构建流程](history/13-exelyn-runtime-build.md) | historical | — | 2026-10-24 |
 | [30 - Local Build Matrix & Verification](history/30-ci-local-build-matrix.md) | historical | — | 2026-10-24 |
 | [OCTPlugin Pre-Branch Research README](history/OCTPLUGIN-PREBRANCH-RESEARCH.md) | historical | — | 2026-10-24 |
 | [Arch Reference Mapping](history/arch-reference-mapping.md) | historical | — | 2026-10-24 |
 | [D3 社区与 issue 状态（community-state）](history/community-state.md) | historical | — | 2026-10-24 |
-| [EXELYN AGENT on Termux 三线运行时对比报告](history/comparison-runtime-lines.md) | historical | — | 2026-10-24 |
+| [EXELYN CLI on Termux 三线运行时对比报告](history/comparison-runtime-lines.md) | historical | — | 2026-10-24 |
 | [fleet-manifest — task-30 未压缩本体包 fleet（**不 UPX**）](history/fleet-manifest.md) | historical | — | 2026-10-24 |
 | [fleet-matrix — RC4→最新版本资产矩阵（未压缩 / 无 UPX）](history/fleet-matrix.md) | historical | — | 2026-10-24 |
-| [Glibc Dependency Reduction Test Report (Termux / EXELYN AGENT)](history/glibc-min-deps-test-report.md) | historical | — | 2026-10-24 |
+| [Glibc Dependency Reduction Test Report (Termux / EXELYN CLI)](history/glibc-min-deps-test-report.md) | historical | — | 2026-10-24 |
 | [Native Android Bun Research](history/native-android-research.md) | historical | — | 2026-10-24 |
 | [D4 进行中与待决清单](history/open-items.md) | historical | — | 2026-10-24 |
 | [RC3 发布实战经验（2026-09-28）](history/ops-lessons-rc3.md) | historical | — | 2026-10-24 |
 | [补丁覆盖审计（八层 × 13 版）](history/patch-coverage-audit.md) | historical | — | 2026-10-24 |
-| [EXELYN AGENT Termux 性能优化路线图](history/performance-optimization.md) | historical | — | 2026-10-24 |
+| [EXELYN CLI Termux 性能优化路线图](history/performance-optimization.md) | historical | — | 2026-10-24 |
 | [Push tag × 包名家族：考古表（历史快照）](history/push-tag-archaeology.md) | historical | ≤ Push260906 | 2026-10-24 |
 | [回忆拼图包 — 交接给 v1 压制亲历会话](history/recall-pack.md) | historical | — | 2026-10-24 |
 | [v1(exelyn1) 单一 ELF 化 —— 设计与可行性](history/single-elf-v1.md) | 调研 + 原型（**未出包、未装机、未发布**） | — | 2026-10-24 |

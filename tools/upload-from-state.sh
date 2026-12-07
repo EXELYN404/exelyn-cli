@@ -15,7 +15,7 @@
 #
 # Usage:
 #   tools/upload-from-state.sh --tag Push261026 [--state packing/build-state.json]
-#                              [--repo EXELYN404/exelyn-agent] [--dry-run] [--only deb|pac]
+#                              [--repo EXELYN404/exelyn-cli] [--dry-run] [--only deb|pac]
 #
 # Exit: 0 = every considered asset was uploaded or already up to date;
 #       1 = at least one upload failed / state file missing / bad args.
@@ -24,7 +24,7 @@ set -uo pipefail
 
 TAG=""
 STATE="packing/build-state.json"
-REPO="${REPO_SLUG:-EXELYN404/exelyn-agent}"
+REPO="${REPO_SLUG:-EXELYN404/exelyn-cli}"
 DRY=0
 ONLY=""
 
@@ -36,7 +36,7 @@ Usage: upload-from-state.sh --tag TAG [options]
 
   --tag TAG        release tag to upload into (required, never created here)
   --state PATH     build state file (default: packing/build-state.json)
-  --repo SLUG      owner/repo (default: $REPO_SLUG or EXELYN404/exelyn-agent)
+  --repo SLUG      owner/repo (default: $REPO_SLUG or EXELYN404/exelyn-cli)
   --only deb|pac   restrict to one artifact kind
   --dry-run, -n    print decisions, upload nothing
   -h, --help       this text

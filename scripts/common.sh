@@ -2,11 +2,11 @@
 set -euo pipefail
 
 log() {
-	printf '[exelyn-agent] %s\n' "$*"
+	printf '[exelyn-cli] %s\n' "$*"
 }
 
 fail() {
-	printf '[exelyn-agent] ERROR: %s\n' "$*" >&2
+	printf '[exelyn-cli] ERROR: %s\n' "$*" >&2
 	exit 1
 }
 

@@ -22,7 +22,7 @@ if [ -z "$TAG" ]; then
     exit 1
 fi
 
-REPO_SLUG="EXELYN404/exelyn-agent"
+REPO_SLUG="EXELYN404/exelyn-cli"
 echo "=== push-stage TAG=$TAG BATCH=$BATCH ==="
 echo ""
 
@@ -113,7 +113,7 @@ echo ""
 
 # Build command
 CMD="gh release create $TAG --repo $REPO_SLUG --prerelease --title \"$TAG\""
-CMD="$CMD --notes-file <(echo 'Release $TAG — EXELYN AGENT for Termux')"
+CMD="$CMD --notes-file <(echo 'Release $TAG — EXELYN CLI for Termux')"
 for asset in "${ASSETS[@]}"; do
     CMD="$CMD $asset"
 done
@@ -131,7 +131,7 @@ if [ "$PUSH_MODE" -eq 1 ]; then
     if ! gh release view "$TAG" --repo "$REPO_SLUG" >/dev/null 2>&1; then
         echo "Creating release $TAG..."
         NOTES=$(cat <<EOF
-EXELYN AGENT for Termux — $TAG
+EXELYN CLI for Termux — $TAG
 
 Supersedes Push260903 (demoted old batch). Compressed family assets arrive via the UPX fleet pipeline.
 
