@@ -48,10 +48,11 @@ function getGreeting() {
 function printBanner() {
   const provider = process.env.AI_PROVIDER || 'gemini';
   console.log(`
-${c.cyan}${c.bold}========================================
-        EXELYN CLI — AI AGENT
-     Modular terminal AI · EXELYN 404
-========================================${c.reset}
+${c.cyan}${c.bold}░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀
+░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░
+░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░${c.reset}
+${c.dim}        modular terminal AI · by EXELYN 404${c.reset}
+
 ${c.bold}  Status   :${c.reset} ${c.green}ONLINE${c.reset}
 ${c.bold}  Mode     :${c.reset} Multi-Agent System
 ${c.bold}  Provider :${c.reset} ${provider}

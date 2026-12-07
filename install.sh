@@ -12,11 +12,12 @@ CYN='\033[0;36m'
 clear
 
 echo ""
-echo -e "${CYN}  ╭──────────────────────────────────────╮${RST}"
-echo -e "${CYN}  │        EXELYN CLI — AI AGENT         │${RST}"
-echo -e "${CYN}  │           Installer v1.0             │${RST}"
-echo -e "${CYN}  │            by EXELYN 404             │${RST}"
-echo -e "${CYN}  ╰──────────────────────────────────────╯${RST}"
+echo -e "${CYN}${BLD}"
+echo -e "░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀"
+echo -e "░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░"
+echo -e "░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░"
+echo -e "${RST}"
+echo -e "${DIM}  Installer v1.0 · modular terminal AI · by EXELYN 404${RST}"
 echo ""
 echo -e "${DIM}  Modular AI agent dengan Multi-Crew System${RST}"
 echo -e "${DIM}  Jalan di Termux + Node.js${RST}"

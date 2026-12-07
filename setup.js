@@ -38,22 +38,13 @@ function header(step, total, title) {
 }
 
 function banner() {
-  const w = 56;
-  const row = (text = '') => {
-    const pad = Math.max(0, Math.floor((w - text.length) / 2));
-    return `  ║${(' '.repeat(pad) + text).padEnd(w)}║`;
-  };
   console.log(`${c.cyan}${c.bold}`);
-  console.log(`  ╔${'═'.repeat(w)}╗`);
-  console.log(row());
-  console.log(row('EXELYN CLI — SETUP WIZARD v2.0'));
-  console.log(row('Modular AI agent for the terminal'));
-  console.log(row('by EXELYN 404'));
-  console.log(row());
-  console.log(row('Termux · Linux · Multi-Agent Crew'));
-  console.log(row());
-  console.log(`  ╚${'═'.repeat(w)}╝`);
+  console.log('░█▀▀░█░█░█▀▀░█░░░█░█░█▀█░░░█▀█░█▀▀░█▀▀░█▀█░▀█▀');
+  console.log('░█▀▀░▄▀▄░█▀▀░█░░░░█░░█░█░░░█▀█░█░█░█▀▀░█░█░░█░');
+  console.log('░▀▀▀░▀░▀░▀▀▀░▀▀▀░░▀░░▀░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀░░▀░');
   console.log(`${c.reset}`);
+  console.log(`  ${c.bold}SETUP WIZARD v2.0${c.reset} ${c.dim}· modular terminal AI · by EXELYN 404${c.reset}`);
+  nl();
   log(`${c.dim}Ketik jawaban dan tekan Enter. Kosongkan untuk skip/default.${c.reset}`);
   nl();
 }

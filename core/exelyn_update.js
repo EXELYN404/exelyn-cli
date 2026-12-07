@@ -57,8 +57,15 @@ function checkForUpdates() {
       cwd: PROJECT_ROOT,
       encoding: 'utf8',
     }).trim();
+    // Hanya tawarkan update kalau remote benar-benar punya commit baru.
+    const behind = Number(
+      execSync(`git rev-list --count HEAD..origin/${UPSTREAM_BRANCH}`, {
+        cwd: PROJECT_ROOT,
+        encoding: 'utf8',
+      }).trim()
+    );
 
-    if (local !== remote) {
+    if (behind > 0) {
       console.log('[UPDATE] New version available!');
       return {
         updateAvailable: true,
